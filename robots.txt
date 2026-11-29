@@ -9,5 +9,6 @@ Disallow: /*/guides/posts/
 Disallow: /*/guides/*.json$
 Disallow: /*.py$
 Disallow: /*.md$
+Disallow: /quit-weed-tracker/
 
 Sitemap: https://ysliustudio.com/sitemap.xml

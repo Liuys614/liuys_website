@@ -230,3 +230,80 @@ def medical_disclaimer_html(app_key: str, reviewed_date: str | None = None) -> s
         f"{reviewed}"
         f"</aside>"
     )
+
+
+# ---------------------------------------------------------------------------
+# Shared Schema.org Entity Graph (E-E-A-T: real author + studio publisher)
+# ---------------------------------------------------------------------------
+
+SITE_ORIGIN = "https://ysliustudio.com"
+STUDIO_ORG_ID = f"{SITE_ORIGIN}/#organization"
+AUTHOR_PERSON_ID = f"{SITE_ORIGIN}/developer/#louis-liu"
+
+
+def author_person_schema() -> dict:
+    """Canonical Person entity for Louis Liu (replaces anonymous 'Editorial' orgs)."""
+    return {
+        "@type": "Person",
+        "@id": AUTHOR_PERSON_ID,
+        "name": "Louis Liu",
+        "url": f"{SITE_ORIGIN}/developer/",
+        "jobTitle": "Mobile Software Engineer & Founder",
+        "sameAs": [
+            "https://github.com/liuys614",
+            "https://www.linkedin.com/in/louisliu-ios",
+            "https://apps.apple.com/us/developer/yi-shih-liu/id1793695638",
+        ],
+    }
+
+
+def studio_publisher_schema(logo_url: str) -> dict:
+    """Canonical Organization publisher entity for YS Liu Studio."""
+    return {
+        "@type": "Organization",
+        "@id": STUDIO_ORG_ID,
+        "name": "YS Liu Studio",
+        "url": f"{SITE_ORIGIN}/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": logo_url,
+        },
+    }
+
+
+def software_app_schema(
+    name: str,
+    app_id: str,
+    canonical_app_url: str,
+    category: str,
+    description: str,
+    download_ct: str = "",
+    operating_system: str = "iOS",
+) -> dict:
+    """Consistent SoftwareApplication JSON-LD entity for guides and landing pages.
+
+    Uses the canonical landing URL for `url` (never a tracking URL) and puts the
+    App Store URL in `downloadUrl` only when the app is released.
+    """
+    node = {
+        "@type": "SoftwareApplication",
+        "name": name,
+        "operatingSystem": operating_system,
+        "applicationCategory": category,
+        "url": canonical_app_url,
+        "description": description,
+        "author": {"@id": AUTHOR_PERSON_ID, "@type": "Person", "name": "Louis Liu", "url": f"{SITE_ORIGIN}/developer/"},
+        "publisher": {"@id": STUDIO_ORG_ID, "@type": "Organization", "name": "YS Liu Studio", "url": f"{SITE_ORIGIN}/"},
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+        },
+    }
+    if app_id and app_is_released(app_id):
+        if download_ct:
+            node["downloadUrl"] = make_asc_url(app_id, PROVIDER_TOKEN, download_ct)
+        else:
+            node["downloadUrl"] = f"https://apps.apple.com/app/id{app_id}"
+    return node
+

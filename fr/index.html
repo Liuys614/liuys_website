@@ -18,7 +18,10 @@
   <meta property="og:title" content="YS Liu Studio — Studio Indépendant d'Applications Mobiles" />
   <meta property="og:description" content="Des applications iOS natives, rapides et respectueuses de la vie privée pour le quotidien." />
   <meta property="og:url" content="https://ysliustudio.com/fr/" />
+  <meta property="og:locale" content="fr_FR" />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://ysliustudio.com/images/profile.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -26,19 +29,34 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "YS Liu Studio",
-    "url": "https://ysliustudio.com",
-    "founder": {
-      "@type": "Person",
-      "name": "Louis Liu",
-      "jobTitle": "Mobile Software Engineer & Founder",
-      "url": "https://ysliustudio.com/developer/"
-    },
-    "sameAs": [
-      "https://apps.apple.com/us/developer/yi-shih-liu/id1793695638?ct=site-home",
-      "https://github.com/liuys614",
-      "https://www.linkedin.com/in/louisliu-ios"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ysliustudio.com/#organization",
+        "name": "YS Liu Studio",
+        "url": "https://ysliustudio.com/",
+        "founder": {
+          "@type": "Person",
+          "@id": "https://ysliustudio.com/developer/#louis-liu",
+          "name": "Louis Liu",
+          "jobTitle": "Mobile Software Engineer & Founder",
+          "url": "https://ysliustudio.com/developer/"
+        },
+        "sameAs": [
+          "https://apps.apple.com/us/developer/yi-shih-liu/id1793695638",
+          "https://github.com/liuys614",
+          "https://www.linkedin.com/in/louisliu-ios"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://ysliustudio.com/#website",
+        "name": "YS Liu Studio",
+        "url": "https://ysliustudio.com/",
+        "publisher": {
+          "@id": "https://ysliustudio.com/#organization"
+        }
+      }
     ]
   }
   </script>

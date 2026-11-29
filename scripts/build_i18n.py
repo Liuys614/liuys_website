@@ -895,7 +895,7 @@ def build_localized_studio_home(locale_code: str):
     # Replace canonical and og:url
     curr_url = get_localized_url("", locale_code)
     html = re.sub(r'<link rel="canonical" href="[^"]+" />', f'<link rel="canonical" href="{curr_url}" />', html, count=1)
-    html = re.sub(r'<meta property="og:url" content="[^"]+" />', f'<meta property="og:url" content="{curr_url}" />', html, count=1)
+    html = re.sub(r'<meta property="og:url" content="[^"]+" />', f'<meta property="og:url" content="{curr_url}" />\n  <meta property="og:locale" content="{loc_info["og_locale"]}" />', html, count=1)
 
     # Replace Title and Description
     html = re.sub(r'<title>[^<]+</title>', f'<title>{t["title"]}</title>', html, count=1)

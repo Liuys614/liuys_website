@@ -106,16 +106,17 @@ def get_gcloud_token() -> str:
     return ""
 
 
-def gsc_query(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250) -> list:
+def gsc_query_raw(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final") -> dict:
     if not token:
-        return []
+        return {}
     encoded_site = urllib.parse.quote(GSC_SITE, safe="")
     url = f"https://searchconsole.googleapis.com/webmasters/v3/sites/{encoded_site}/searchAnalytics/query"
     body = {
         "startDate": start_date,
         "endDate": end_date,
         "dimensions": dimensions,
-        "rowLimit": row_limit
+        "rowLimit": row_limit,
+        "dataState": data_state,
     }
     req = urllib.request.Request(
         url,
@@ -128,10 +129,13 @@ def gsc_query(token: str, dimensions: list, start_date: str, end_date: str, row_
     )
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return data.get("rows", [])
+            return json.loads(resp.read().decode("utf-8"))
     except Exception:
-        return []
+        return {}
+
+
+def gsc_query(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final") -> list:
+    return gsc_query_raw(token, dimensions, start_date, end_date, row_limit=row_limit, data_state=data_state).get("rows", [])
 
 
 def get_recent_revenue_by_app() -> dict:
@@ -235,6 +239,21 @@ def collect_portfolio_data(token: str) -> dict:
         except Exception:
             days_since_pub = 14
 
+        # Discover existing /tools/ pages so we don't recommend cannibalizing tool queries
+        tools_titles = []
+        tools_dir = os.path.join(app_path, "tools")
+        if os.path.isdir(tools_dir):
+            for tpath in glob.glob(os.path.join(tools_dir, "**", "index.html"), recursive=True):
+                rel_t = os.path.relpath(os.path.dirname(tpath), tools_dir).replace("-", " ").replace("/", " ")
+                tools_titles.append(rel_t)
+                try:
+                    thtml = open(tpath, "r", encoding="utf-8", errors="replace").read(4000)
+                    tm = re.search(r"<title>(.*?)</title>", thtml, re.I | re.S)
+                    if tm:
+                        tools_titles.append(tm.group(1))
+                except Exception:
+                    pass
+
         revenue = rev_map.get(app_dir, 0.0)
         app_data[app_dir] = {
             "app_dir": app_dir,
@@ -242,6 +261,7 @@ def collect_portfolio_data(token: str) -> dict:
             "log_path": log_path,
             "site_url": cfg.get("site_url", f"https://ysliustudio.com/{app_dir}"),
             "posts": posts,
+            "tools_titles": tools_titles,
             "published_count": len(posts),
             "latest_published_date": latest_pub_str,
             "days_since_last_publish": days_since_pub,
@@ -324,13 +344,21 @@ def build_recommendations(app_data: dict) -> dict:
                 if q not in sec_and_faq:
                     slug_to_uncovered_queries.setdefault(slug, []).append(q_obj)
             else:
-                # Query landed on index/homepage; check if any existing post covers it
+                # Query landed on index/homepage/tools; check if any existing post or /tools/ page covers it
                 covered = False
-                for slug, post in posts.items():
-                    if token_overlap_ratio(q, post.get("target_keyword", "") + " " + post.get("title", "")) >= 0.5:
-                        covered = True
-                        slug_to_uncovered_queries.setdefault(slug, []).append(q_obj)
-                        break
+                if "/tools/" in page_url:
+                    covered = True
+                if not covered:
+                    for t_title in info.get("tools_titles", []):
+                        if token_overlap_ratio(q, t_title) >= 0.45:
+                            covered = True
+                            break
+                if not covered:
+                    for slug, post in posts.items():
+                        if token_overlap_ratio(q, post.get("target_keyword", "") + " " + post.get("title", "")) >= 0.5:
+                            covered = True
+                            slug_to_uncovered_queries.setdefault(slug, []).append(q_obj)
+                            break
                 if not covered and q_obj["impressions"] >= 2 and 10.0 <= q_obj["position"] <= 90.0:
                     if app_dir not in NOT_LIVE_APPS:
                         distinct_gsc_new_topics.append((app_dir, q_obj))
@@ -342,10 +370,17 @@ def build_recommendations(app_data: dict) -> dict:
                 days_since_upd = (datetime.now() - datetime.strptime(upd_str, "%Y-%m-%d")).days
             except Exception:
                 days_since_upd = 14
-            if days_since_upd < 3:
+            # Enforce the 14-day refresh cooldown (SEO Agent Notes §2.1)
+            if days_since_upd < 14:
                 continue
             page_url = f"{info['site_url'].rstrip('/')}/guides/{slug}.html"
             page_stats = info["gsc_pages"].get(page_url, {"impressions": sum(x["impressions"] for x in q_list), "position": q_list[0]["position"]})
+            impr = page_stats.get("impressions", 0)
+            pos = float(page_stats.get("position", 99))
+            if impr < 10 and pos > 20.0:
+                continue
+            pos_weight = 3.0 if pos <= 15.0 else (2.0 if pos <= 30.0 else (1.0 if pos <= 60.0 else 0.5))
+            priority_score = round(impr * pos_weight, 1)
             refresh_candidates.append({
                 "action": "REFRESH_EXISTING_GUIDE",
                 "app_dir": app_dir,
@@ -353,18 +388,19 @@ def build_recommendations(app_data: dict) -> dict:
                 "slug": slug,
                 "post_json_path": f"{app_dir}/guides/posts/{slug}.json",
                 "url": page_url,
-                "page_impressions": page_stats.get("impressions", 0),
-                "page_position": page_stats.get("position", 0),
+                "page_impressions": impr,
+                "page_position": pos,
+                "priority_score": priority_score,
+                "days_since_update": days_since_upd,
                 "uncovered_gsc_queries": sorted(q_list, key=lambda x: (-x["impressions"], x["position"])),
                 "rationale": (
-                    f"Existing guide already ranks at avg pos {page_stats.get('position', 0)} with "
-                    f"{page_stats.get('impressions', 0)} GSC impressions, and surfaced {len(q_list)} "
-                    f"real user search queries not yet explicitly targeted in secondary_keywords/FAQs. "
-                    f"Enriching this canonical URL avoids keyword cannibalization and boosts CTR/rankings."
+                    f"Existing guide ranks at avg pos {pos} with {impr} GSC impressions "
+                    f"(priority score {priority_score}, {days_since_upd}d since last update), "
+                    f"and surfaced {len(q_list)} uncovered user search queries."
                 )
             })
 
-    refresh_candidates.sort(key=lambda x: (-x["page_impressions"], x["page_position"]))
+    refresh_candidates.sort(key=lambda x: (-x["priority_score"], -x["page_impressions"], x["page_position"]))
     best_refresh = refresh_candidates[0] if refresh_candidates else None
 
     # Select 1 app for PUBLISH_NEW
@@ -483,6 +519,31 @@ def run_check():
     print()
 
     app_data = collect_portfolio_data(token)
+
+    # Daily GSC Pulse (dataState=all) — detects algorithmic/indexing collapses immediately
+    if token:
+        d_end = datetime.now().strftime("%Y-%m-%d")
+        d_start = (datetime.now() - timedelta(days=14)).strftime("%Y-%m-%d")
+        daily_resp = gsc_query_raw(token, ["date"], d_start, d_end, 30, data_state="all")
+        daily_rows = sorted(daily_resp.get("rows", []), key=lambda x: x["keys"][0])
+        first_inc = (daily_resp.get("metadata") or {}).get("firstIncompleteDate", "")
+        if daily_rows:
+            print(f"📈 [DAILY GSC PULSE — dataState=all] (firstIncompleteDate: {first_inc or 'unknown'})")
+            tail = daily_rows[-10:]
+            line_parts = []
+            for r in tail:
+                dt = r["keys"][0]
+                flag = "*" if (first_inc and dt >= first_inc) else ""
+                line_parts.append(f"{dt[5:]}={int(r.get('impressions', 0))}{flag}")
+            print("  • Last 10d impressions (* = incomplete): " + ", ".join(line_parts))
+            complete = [r for r in daily_rows if not first_inc or r["keys"][0] < first_inc]
+            if len(complete) >= 6:
+                recent3 = sum(int(r.get("impressions", 0)) for r in complete[-3:]) / 3.0
+                prev_slice = complete[-10:-3]
+                prev_avg = sum(int(r.get("impressions", 0)) for r in prev_slice) / max(1, len(prev_slice))
+                if prev_avg >= 10 and recent3 < prev_avg * 0.3:
+                    print(f"  🚨 COLLAPSE ALERT: Last 3 complete days avg {recent3:.1f} impr/d vs prior {prev_avg:.1f} impr/d (-{(1 - recent3/prev_avg)*100:.0f}%). Pause content churn & inspect GSC!")
+            print()
 
     # Multi-Market / International GSC breakdown
     if token:
@@ -718,6 +779,14 @@ def run_status():
         subprocess.run(["python3", script])
 
 
+def run_audit():
+    script = os.path.join(ROOT_DIR, "scripts", "seo_health_check.py")
+    if os.path.exists(script):
+        proc = subprocess.run(["python3", script], cwd=ROOT_DIR)
+        if proc.returncode != 0:
+            sys.exit(proc.returncode)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Master 8-App Programmatic SEO Pipeline for YS Liu Studio")
     parser.add_argument("--check", action="store_true", help="Human-readable GSC & Queue inspection across all 8 apps")
@@ -729,6 +798,7 @@ def main():
     parser.add_argument("--app", type=str, default="", help="Optional single app_dir filter for --build")
     parser.add_argument("--indexnow", action="store_true", help="Submit all sitemap URLs to IndexNow")
     parser.add_argument("--status", action="store_true", help="Show published and queue counts across all 8 apps")
+    parser.add_argument("--audit", action="store_true", help="Run automated technical SEO health check across all HTML pages")
 
     if len(sys.argv) == 1:
         parser.print_help()
@@ -751,6 +821,8 @@ def main():
         run_indexnow()
     if args.status:
         run_status()
+    if args.audit:
+        run_audit()
 
 
 if __name__ == "__main__":

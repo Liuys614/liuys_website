@@ -421,25 +421,60 @@ def replace_screenshots_for_locale(html, app, locale):
 
     return html
 
+OG_LOCALE_MAP = {
+    "zh-tw": "zh_TW",
+    "de": "de_DE",
+    "fr": "fr_FR",
+    "ja": "ja_JP",
+    "ko": "ko_KR",
+    "es": "es_ES",
+    "it": "it_IT",
+}
+
+HTML_LANG_MAP = {
+    "zh-tw": "zh-TW",
+    "de": "de",
+    "fr": "fr",
+    "ja": "ja",
+    "ko": "ko",
+    "es": "es",
+    "it": "it",
+}
+
+
 def update_seo_metadata(html, app, locale):
     meta_info = LOCALES_META.get(locale, {"name": locale, "html_lang": locale})
     app_trans = APP_TRANSLATIONS.get(app, {}).get(locale, {})
-    
-    html = re.sub(r'<html\s+lang=[\"\'][^\"\']*[\"\']>', f'<html lang="{meta_info["html_lang"]}">', html)
+    html_lang = HTML_LANG_MAP.get(locale, meta_info["html_lang"])
+    og_locale = OG_LOCALE_MAP.get(locale, locale)
+
+    html = re.sub(r'<html\s+lang=[\"\'][^\"\']*[\"\']>', f'<html lang="{html_lang}">', html)
     new_canon = f"{SITE_ORIGIN}/{locale}/{app}/"
     html = re.sub(r'<link\s+rel=[\"\']canonical[\"\'][^>]*>', f'<link rel="canonical" href="{new_canon}">', html)
-    
+
     if "title" in app_trans:
         title_str = app_trans["title"]
         html = re.sub(r'<title>.*?</title>', f'<title>{title_str}</title>', html, flags=re.DOTALL)
-        html = re.sub(r'<meta\s+property=[\"\']og:title[\"\']\s+content=[\"\'][^\"\']*[\"\']>', f'<meta property="og:title" content="{title_str}">', html)
+        html = re.sub(r'<meta\s+property=[\"\']og:title[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta property="og:title" content="{title_str}">', html)
+        html = re.sub(r'<meta\s+name=[\"\']twitter:title[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta name="twitter:title" content="{title_str}">', html)
 
     if "meta_desc" in app_trans:
         desc_str = app_trans["meta_desc"]
-        html = re.sub(r'<meta\s+name=[\"\']description[\"\']\s+content=[\"\'][^\"\']*[\"\']>', f'<meta name="description" content="{desc_str}">', html)
-        html = re.sub(r'<meta\s+property=[\"\']og:description[\"\']\s+content=[\"\'][^\"\']*[\"\']>', f'<meta property="og:description" content="{desc_str}">', html)
+        if re.search(r'<meta\s+name=[\"\']description[\"\']', html, flags=re.IGNORECASE):
+            html = re.sub(r'<meta\s+name=[\"\']description[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta name="description" content="{desc_str}">', html)
+        else:
+            html = html.replace('</title>', f'</title>\n  <meta name="description" content="{desc_str}">', 1)
+        html = re.sub(r'<meta\s+property=[\"\']og:description[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta property="og:description" content="{desc_str}">', html)
+        html = re.sub(r'<meta\s+name=[\"\']twitter:description[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta name="twitter:description" content="{desc_str}">', html)
 
-    html = re.sub(r'<meta\s+property=[\"\']og:url[\"\']\s+content=[\"\'][^\"\']*[\"\']>', f'<meta property="og:url" content="{new_canon}">', html)
+    html = re.sub(r'<meta\s+property=[\"\']og:url[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta property="og:url" content="{new_canon}">', html)
+    if re.search(r'<meta\s+property=[\"\']og:locale[\"\']', html, flags=re.IGNORECASE):
+        html = re.sub(r'<meta\s+property=[\"\']og:locale[\"\']\s+content=[\"\'][^\"\']*[\"\']\s*/?>', f'<meta property="og:locale" content="{og_locale}">', html)
+    else:
+        html = html.replace('</head>', f'  <meta property="og:locale" content="{og_locale}">\n</head>', 1)
+
+    # Also update canonical URL inside SoftwareApplication JSON-LD if present
+    html = html.replace(f'"url": "{SITE_ORIGIN}/{app}/"', f'"url": "{new_canon}"')
 
     hreflangs = [
         f'  <link rel="alternate" hreflang="x-default" href="{SITE_ORIGIN}/{app}/" />',

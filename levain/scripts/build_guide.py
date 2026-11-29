@@ -17,6 +17,7 @@ from site_campaign import (  # noqa: E402
     CF_BEACON,
     PROVIDER_TOKEN,
     app_is_released,
+    author_person_schema,
     coming_soon_markup,
     guide_ct,
     banner_ct,
@@ -24,6 +25,8 @@ from site_campaign import (  # noqa: E402
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
+    software_app_schema,
+    studio_publisher_schema,
 )
 
 GUIDES_DIR = os.path.join(ROOT_DIR, "guides")
@@ -86,6 +89,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
     ]
 
     pitch_screen = post.get("pitch_screen", "shot-1.webp")
+    banner = smart_banner_tag(app_id, banner_ct("g", slug), canonical_url) if app_is_released(app_id) else ""
 
     schema_graph = {
         "@context": "https://schema.org",
@@ -98,18 +102,8 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                 "dateModified": post.get("updated_date", post["published_date"]),
                 "mainEntityOfPage": canonical_url,
                 "image": f"{site_url}/assets/shots/{pitch_screen}",
-                "author": {
-                    "@type": "Organization",
-                    "name": "Levain Sourdough Research"
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "Sourdough Bake Timer: Levain",
-                    "logo": {
-                        "@type": "ImageObject",
-                        "url": f"{site_url}/assets/icon-180.png"
-                    }
-                }
+                "author": author_person_schema(),
+                "publisher": studio_publisher_schema(f"{site_url}/assets/icon-180.png"),
             },
             {
                 "@type": "BreadcrumbList",
@@ -118,7 +112,15 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                     {"@type": "ListItem", "position": 2, "name": "Baking Guides", "item": f"{site_url}/guides/index.html"},
                     {"@type": "ListItem", "position": 3, "name": post["title"], "item": canonical_url}
                 ]
-            }
+            },
+            software_app_schema(
+                name="Sourdough Bake Timer: Levain",
+                app_id=app_id,
+                canonical_app_url=f"{site_url}/",
+                category="LifestyleApplication",
+                description="Multi-stage sourdough timer for iPhone with AlarmKit alerts, baker's percentage calculator, and bake journal.",
+                download_ct=guide_ct(slug, "foot"),
+            ),
         ]
     }
     if faq_schema_entities:
@@ -153,7 +155,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
   <title>{html.escape(get_seo_title(post))}</title>
   <meta name="description" content="{html.escape(post['meta_description'])}" />
   <link rel="canonical" href="{canonical_url}" />
-  <meta name="apple-itunes-app" content="app-id={app_id}" />
+  {banner}
   <meta property="og:type" content="article" />
   <meta property="og:title" content="{html.escape(post['title'])}" />
   <meta property="og:description" content="{html.escape(post['meta_description'])}" />

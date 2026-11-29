@@ -17,6 +17,7 @@ from site_campaign import (  # noqa: E402
     CF_BEACON,
     PROVIDER_TOKEN,
     app_is_released,
+    author_person_schema,
     coming_soon_markup,
     guide_ct,
     banner_ct,
@@ -24,6 +25,8 @@ from site_campaign import (  # noqa: E402
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
+    software_app_schema,
+    studio_publisher_schema,
 )
 
 GUIDES_DIR = os.path.join(ROOT_DIR, "guides")
@@ -90,6 +93,8 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
     icon_url = "https://ysliustudio.com/images/icons/inkstone.png"
     image_url = icon_url if pitch_screen == "inkstone.png" else f"{site_url}/assets/{pitch_screen}"
 
+    banner = smart_banner_tag(app_id, banner_ct("g", slug), canonical_url) if app_is_released(app_id) else ""
+
     schema_graph = {
         "@context": "https://schema.org",
         "@graph": [
@@ -101,18 +106,8 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                 "dateModified": post.get("updated_date", post["published_date"]),
                 "mainEntityOfPage": canonical_url,
                 "image": image_url,
-                "author": {
-                    "@type": "Organization",
-                    "name": "Inkstone Productivity Research"
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "Inkstone: Sign PDF & Docs",
-                    "logo": {
-                        "@type": "ImageObject",
-                        "url": icon_url
-                    }
-                }
+                "author": author_person_schema(),
+                "publisher": studio_publisher_schema(icon_url),
             },
             {
                 "@type": "BreadcrumbList",
@@ -121,7 +116,15 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                     {"@type": "ListItem", "position": 2, "name": "Guides Hub", "item": f"{site_url}/guides/index.html"},
                     {"@type": "ListItem", "position": 3, "name": post["title"], "item": canonical_url}
                 ]
-            }
+            },
+            software_app_schema(
+                name="Inkstone: Sign PDF & Docs",
+                app_id=app_id,
+                canonical_app_url=f"{site_url}/",
+                category="BusinessApplication",
+                description="Sign PDFs on iPhone and send secure browser signature links with no subscription required.",
+                download_ct=guide_ct(slug, "foot"),
+            ),
         ]
     }
     if faq_schema_entities:
@@ -156,11 +159,13 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
   <title>{html.escape(get_seo_title(post))}</title>
   <meta name="description" content="{html.escape(post['meta_description'])}" />
   <link rel="canonical" href="{canonical_url}" />
-  <meta name="apple-itunes-app" content="app-id={app_id}" />
+  {banner}
   <meta property="og:type" content="article" />
   <meta property="og:title" content="{html.escape(post['title'])}" />
   <meta property="og:description" content="{html.escape(post['meta_description'])}" />
   <meta property="og:url" content="{canonical_url}" />
+  <meta property="og:image" content="{image_url}" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/images/icons/inkstone.png" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #1e293b; margin: 0; line-height: 1.65; }}

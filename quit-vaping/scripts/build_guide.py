@@ -23,6 +23,7 @@ from site_campaign import (  # noqa: E402
     CF_BEACON,
     PROVIDER_TOKEN,
     app_is_released,
+    author_person_schema,
     coming_soon_markup,
     guide_ct,
     banner_ct,
@@ -31,6 +32,8 @@ from site_campaign import (  # noqa: E402
     make_asc_url,
     medical_disclaimer_html,
     smart_banner_tag,
+    software_app_schema,
+    studio_publisher_schema,
 )
 
 GUIDES_DIR = os.path.join(ROOT_DIR, "guides")
@@ -86,18 +89,8 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                 "dateModified": post.get("updated_date", post["published_date"]),
                 "mainEntityOfPage": canonical_url,
                 "image": f"{site_url}/assets/appstore/{post.get('pitch_screen', '05-milestones.webp')}",
-                "author": {
-                    "@type": "Organization",
-                    "name": "Quit Vaping Editorial"
-                },
-                "publisher": {
-                    "@type": "Organization",
-                    "name": "Quit Vaping",
-                    "logo": {
-                        "@type": "ImageObject",
-                        "url": f"{site_url}/assets/app-icon.png"
-                    }
-                }
+                "author": author_person_schema(),
+                "publisher": studio_publisher_schema(f"{site_url}/assets/app-icon.png"),
             },
             {
                 "@type": "BreadcrumbList",
@@ -107,19 +100,14 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                     {"@type": "ListItem", "position": 3, "name": post["title"], "item": canonical_url}
                 ]
             },
-            {
-                "@type": "SoftwareApplication",
-                "name": "Quit Vaping & Smoking Tracker",
-                "operatingSystem": "iOS",
-                "applicationCategory": "HealthApplication",
-                "offers": {
-                    "@type": "Offer",
-                    "price": "0",
-                    "priceCurrency": "USD"
-                },
-                "url": url_footer,
-                "description": "Private quit vaping tracker with a recovery timeline, craving SOS exercises, and money-saved milestones."
-            }
+            software_app_schema(
+                name="Quit Vaping & Smoking Tracker",
+                app_id=app_id,
+                canonical_app_url=f"{site_url}/",
+                category="HealthApplication",
+                description="Private quit vaping tracker with a recovery timeline, craving SOS exercises, and money-saved milestones.",
+                download_ct=guide_ct(slug, "foot"),
+            ),
         ]
     }
     if faq_schema_entities:
