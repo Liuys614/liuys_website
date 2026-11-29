@@ -86,6 +86,9 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
     ]
 
     pitch_screen = post.get("pitch_screen", "inkstone.png")
+    # The app icon lives at the site root (/images/icons/), not under /inkstone/assets/.
+    icon_url = "https://ysliustudio.com/images/icons/inkstone.png"
+    image_url = icon_url if pitch_screen == "inkstone.png" else f"{site_url}/assets/{pitch_screen}"
 
     schema_graph = {
         "@context": "https://schema.org",
@@ -97,7 +100,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                 "datePublished": post["published_date"],
                 "dateModified": post.get("updated_date", post["published_date"]),
                 "mainEntityOfPage": canonical_url,
-                "image": f"{site_url}/assets/{pitch_screen}",
+                "image": image_url,
                 "author": {
                     "@type": "Organization",
                     "name": "Inkstone Productivity Research"
@@ -107,7 +110,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
                     "name": "Inkstone: Sign PDF & Docs",
                     "logo": {
                         "@type": "ImageObject",
-                        "url": f"{site_url}/assets/inkstone.png"
+                        "url": icon_url
                     }
                 }
             },
@@ -158,7 +161,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
   <meta property="og:title" content="{html.escape(post['title'])}" />
   <meta property="og:description" content="{html.escape(post['meta_description'])}" />
   <meta property="og:url" content="{canonical_url}" />
-  <link rel="icon" type="image/png" href="../assets/inkstone.png" />
+  <link rel="icon" type="image/png" href="/images/icons/inkstone.png" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #ffffff; color: #1e293b; margin: 0; line-height: 1.65; }}
     .site-nav {{ background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto; }}
