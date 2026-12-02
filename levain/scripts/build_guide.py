@@ -22,6 +22,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
@@ -251,6 +252,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
           <a href="{p['slug']}.html" style="font-weight:600;color:#c25e1a;text-decoration:none;font-size:0.9rem;margin-top:auto;">Read Guide ({html.escape(p.get('reading_time', '5 min'))}) &rarr;</a>
         </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="Sourdough Hydration, Fermentation & Baking Guides | Levain",
+        description="Guides on sourdough baker's percentage calculations, hydration scaling, bulk fermentation temperature control, and starter feeding ratios.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Sourdough Bake Timer: Levain",
+        og_image=f"{site_url}/assets/og.png",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -260,6 +271,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Guides on sourdough baker's percentage calculations, hydration scaling, bulk fermentation temperature control, and starter feeding ratios." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <link rel="icon" type="image/png" href="../assets/favicon.png" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #faf8f5; color: #2e241c; margin: 0; line-height: 1.65; }}

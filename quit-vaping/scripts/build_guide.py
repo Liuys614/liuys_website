@@ -28,6 +28,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     medical_disclaimer_html,
@@ -317,6 +318,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
               <a class="guide-read-link" href="{p['slug']}.html">Read full guide ({html.escape(p.get('reading_time', '5 min'))}) &rarr;</a>
             </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="Nicotine Cessation & Lung Healing Guides | Quit Vaping",
+        description="Guides on nicotine withdrawal timelines, 3-minute urge surfing for vape cravings, dopamine recovery, and kicking disposables.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Quit Vaping",
+        og_image=f"{site_url}/assets/appstore/05-milestones.webp",
+        posts=posts,
+    )
+
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -328,6 +339,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
     <meta name="theme-color" content="#F4F7FA">
     <link rel="canonical" href="{canonical_url}">
     <title>Nicotine Cessation &amp; Lung Healing Guides | Quit Vaping</title>
+{hub_extras}
     <link rel="icon" href="../assets/app-icon.png">
     <link rel="apple-touch-icon" href="../assets/app-icon.png">
     <link rel="stylesheet" href="../styles.css">

@@ -22,6 +22,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
@@ -249,6 +250,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
           <a href="{p['slug']}.html" style="font-weight:600;color:#8b5a2b;text-decoration:none;font-size:0.9rem;margin-top:auto;">Read Guide ({html.escape(p.get('reading_time', '5 min'))}) &rarr;</a>
         </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="Agricola Board Game Rules & Scoring Strategy Guides",
+        description="Master end-game Agricola point calculations, avoid begging card penalties, and optimize farmyard scoring with clear rules and strategy guides.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Agricola Score Sheet",
+        og_image="https://ysliustudio.com/images/icons/agricola.png",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -258,6 +269,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Master end-game Agricola point calculations, avoid begging card penalties, and optimize farmyard scoring with clear rules and strategy guides." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fbf9f5; color: #2c1810; margin: 0; line-height: 1.65; }}
     .site-nav {{ background: #fff; border-bottom: 1px solid #e7dac9; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto; }}

@@ -22,6 +22,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
@@ -255,6 +256,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
           <a href="{p['slug']}.html" style="font-weight:600;color:#6366f1;text-decoration:none;font-size:0.9rem;margin-top:auto;">Read Guide ({html.escape(p.get('reading_time', '5 min'))}) &rarr;</a>
         </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="PDF Signing, Digital Contracts & Document Guides | Inkstone",
+        description="Step-by-step guides on signing PDF documents on iPhone, preparing contracts for client signature without subscriptions, and filling PDF forms securely.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Inkstone: Sign PDF & Docs",
+        og_image="https://ysliustudio.com/images/icons/inkstone.png",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -264,6 +275,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Step-by-step guides on signing PDF documents on iPhone, preparing contracts for client signature without subscriptions, and filling PDF forms securely." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; line-height: 1.65; }}
     .site-nav {{ background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; max-width: 1040px; margin: 0 auto; }}

@@ -27,6 +27,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     medical_disclaimer_html,
@@ -304,6 +305,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
           <a href="{p['slug']}.html" style="font-weight: 600; color: #2D6A4F; text-decoration: none; font-size: 0.9rem;">Read Guide ({html.escape(p.get('reading_time', '5 min'))}) →</a>
         </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="THC Withdrawal, CB1 Recovery & T-Break Science Guides | Unfog",
+        description="Guides on cannabis tolerance breaks (T-Breaks), CB1 receptor upregulation timelines, REM sleep dream rebound, and 4-7-8 craving relief.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="T-Break & Quit Weed: Unfog",
+        og_image=f"{site_url}/assets/appstore/01-calm-progress.webp",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -313,6 +324,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Guides on cannabis tolerance breaks (T-Breaks), CB1 receptor upregulation timelines, REM sleep dream rebound, and 4-7-8 craving relief." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <link rel="icon" type="image/png" href="../assets/app-icon.png" />
   <link rel="stylesheet" href="../styles.css" />
 </head>

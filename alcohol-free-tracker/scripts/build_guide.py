@@ -28,6 +28,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     medical_disclaimer_html,
@@ -261,7 +262,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
     <header class="site-header">
       <nav class="nav container" aria-label="Primary navigation">
         <a class="brand" href="../index.html" aria-label="Alcohol Free Tracker home">
-          <img src="../assets/app-icon.png" alt="">
+          <img src="../assets/app-icon.png" alt="" width="512" height="512" decoding="async">
           <span>Alcohol Free Tracker</span>
         </a>
         <div class="nav-links">
@@ -329,7 +330,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list) -> str:
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a class="brand" href="../index.html"><img src="../assets/app-icon.png" alt=""><span>Alcohol Free Tracker</span></a>
+            <a class="brand" href="../index.html"><img src="../assets/app-icon.png" alt="" width="512" height="512" decoding="async"><span>Alcohol Free Tracker</span></a>
             <p class="footer-copy">A private, local-first tracker for alcohol-free days, body recovery, mindful drinking, and quiet reflection.</p>
           </div>
           <div class="footer-links">
@@ -362,6 +363,15 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
     url_nav = make_asc_url(app_id, pt, index_ct)
 
     cards_html = [render_guide_card(p, "") for p in posts]
+    hub_extras = guides_hub_head_extras(
+        title="Sobriety, Body Recovery & Mindful Drinking Guides | Alcohol Free Tracker",
+        description="Guides on alcohol recovery timelines, 3-minute urge surfing for evening cravings, hangover anxiety relief, and mindful drinking.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Alcohol Free Tracker",
+        og_image=f"{site_url}/assets/appstore/01-calm-progress.webp",
+        posts=posts,
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -374,6 +384,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
     <meta name="theme-color" content="#F7F4EE">
     <link rel="canonical" href="{canonical_url}">
     <title>Sobriety, Body Recovery &amp; Mindful Drinking Guides | Alcohol Free Tracker</title>
+{hub_extras}
     <link rel="icon" href="../assets/app-icon.png">
     <link rel="apple-touch-icon" href="../assets/app-icon.png">
     <link rel="stylesheet" href="../styles.css">
@@ -382,7 +393,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
     <header class="site-header">
       <nav class="nav container" aria-label="Primary navigation">
         <a class="brand" href="../index.html" aria-label="Alcohol Free Tracker home">
-          <img src="../assets/app-icon.png" alt="">
+          <img src="../assets/app-icon.png" alt="" width="512" height="512" decoding="async">
           <span>Alcohol Free Tracker</span>
         </a>
         <div class="nav-links">
@@ -417,7 +428,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
       <div class="container">
         <div class="footer-grid">
           <div>
-            <a class="brand" href="../index.html"><img src="../assets/app-icon.png" alt=""><span>Alcohol Free Tracker</span></a>
+            <a class="brand" href="../index.html"><img src="../assets/app-icon.png" alt="" width="512" height="512" decoding="async"><span>Alcohol Free Tracker</span></a>
             <p class="footer-copy">A private, local-first tracker for alcohol-free days, body recovery, mindful drinking, and quiet reflection.</p>
           </div>
           <div class="footer-links">

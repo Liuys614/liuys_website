@@ -27,6 +27,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     medical_disclaimer_html,
@@ -280,6 +281,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
     if not cards_html:
         empty_placeholder = "<p style='color: var(--muted); grid-column: 1/-1;'>New guides coming soon.</p>"
 
+    hub_extras = guides_hub_head_extras(
+        title="Supplement Timing & Medication Guides | Pill Reminder",
+        description="Guides on supplement timing, absorption, missed doses and daily dosing schedules, with links to NIH and CDC sources.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Supplement & Pill Reminder",
+        og_image=f"{site_url}/assets/app-icon-512.png",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -289,6 +300,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Guides on supplement timing, absorption, missed doses and daily dosing schedules, with links to NIH and CDC sources." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <link rel="icon" type="image/png" href="../assets/favicon-32.png" />
   <link rel="stylesheet" href="../styles.css" />
 </head>

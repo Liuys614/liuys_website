@@ -22,6 +22,7 @@ from site_campaign import (  # noqa: E402
     guide_ct,
     banner_ct,
     normalize_body_ct,
+    guides_hub_head_extras,
     guides_index_ct,
     make_asc_url,
     smart_banner_tag,
@@ -260,6 +261,16 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
           <a href="{p['slug']}.html" style="font-weight:600;color:#16a34a;text-decoration:none;font-size:0.9rem;margin-top:auto;">Read Guide ({html.escape(p.get('reading_time', '5 min'))}) &rarr;</a>
         </article>""")
 
+    hub_extras = guides_hub_head_extras(
+        title="Grocery Shopping & Unit Price Guides | Grocery Price Scanner",
+        description="Master grocery unit price math, spot shrinkflation tricks, compare bulk vs regular package costs, and beat food inflation with smart shopping guides.",
+        canonical_url=canonical_url,
+        site_url=site_url,
+        app_name="Grocery Price Scanner",
+        og_image=f"{site_url}/assets/app-icon.png",
+        posts=posts,
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -269,6 +280,7 @@ def render_guides_index_html(posts: list, cfg: dict) -> str:
   <meta name="description" content="Master grocery unit price math, spot shrinkflation tricks, compare bulk vs regular package costs, and beat food inflation with smart shopping guides." />
   <link rel="canonical" href="{canonical_url}" />
   {banner}
+{hub_extras}
   <link rel="icon" type="image/png" href="../assets/app-icon.png" />
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fdfdfd; color: #1f2937; margin: 0; line-height: 1.6; }}

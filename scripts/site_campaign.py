@@ -307,3 +307,65 @@ def software_app_schema(
             node["downloadUrl"] = f"https://apps.apple.com/app/id{app_id}"
     return node
 
+
+def guides_hub_head_extras(
+    title: str,
+    description: str,
+    canonical_url: str,
+    site_url: str,
+    app_name: str,
+    og_image: str,
+    posts: list,
+) -> str:
+    """Return OG tags + CollectionPage/ItemList/BreadcrumbList JSON-LD for a guides hub."""
+    import html as _html
+    import json as _json
+
+    site_clean = site_url.rstrip("/")
+    items = [
+        {
+            "@type": "ListItem",
+            "position": idx,
+            "name": p.get("title", p["slug"]),
+            "url": f"{site_clean}/guides/{p['slug']}.html",
+        }
+        for idx, p in enumerate(posts, start=1)
+    ]
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": title,
+                "description": description,
+                "url": canonical_url,
+                "isPartOf": {"@id": f"{SITE_ORIGIN}/#website"},
+                "publisher": {"@id": STUDIO_ORG_ID, "@type": "Organization", "name": "YS Liu Studio", "url": f"{SITE_ORIGIN}/"},
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "numberOfItems": len(items),
+                    "itemListElement": items,
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": app_name, "item": f"{site_clean}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Guides", "item": canonical_url},
+                ],
+            },
+        ],
+    }
+    return (
+        f'  <meta property="og:type" content="website" />\n'
+        f'  <meta property="og:title" content="{_html.escape(title)}" />\n'
+        f'  <meta property="og:description" content="{_html.escape(description)}" />\n'
+        f'  <meta property="og:url" content="{_html.escape(canonical_url)}" />\n'
+        f'  <meta property="og:image" content="{_html.escape(og_image)}" />\n'
+        f'  <meta name="twitter:card" content="summary_large_image" />\n'
+        f'  <script type="application/ld+json">\n'
+        f'{_json.dumps(graph, indent=2)}\n'
+        f'  </script>'
+    )
+
+
