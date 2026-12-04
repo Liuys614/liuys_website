@@ -12,3 +12,4 @@ Disallow: /*.md$
 Disallow: /quit-weed-tracker/
 
 Sitemap: https://ysliustudio.com/sitemap.xml
+Sitemap: https://ysliustudio.com/sitemap-top.xml

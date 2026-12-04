@@ -112,14 +112,22 @@ def main() -> int:
             html_files.append(os.path.relpath(full, ROOT))
     html_files.sort()
 
-    # 1. Sitemap disk check
-    sm_path = os.path.join(ROOT, "sitemap.xml")
+    # 1. Sitemap disk check (sitemap.xml + sitemap-top.xml if present)
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-    tree = ET.parse(sm_path)
-    sm_locs = [el.text.strip() for el in tree.getroot().findall("sm:url/sm:loc", ns) if el.text]
-    for u in sm_locs:
-        if not os.path.exists(url_to_disk(u)):
-            errors["sitemap_404"].append(u)
+    sm_locs = []
+    for sm_name, err_key in (("sitemap.xml", "sitemap_404"), ("sitemap-top.xml", "sitemap_top_404")):
+        sm_path = os.path.join(ROOT, sm_name)
+        if not os.path.exists(sm_path):
+            if sm_name == "sitemap.xml":
+                errors[err_key].append("sitemap.xml missing")
+            continue
+        tree = ET.parse(sm_path)
+        locs = [el.text.strip() for el in tree.getroot().findall("sm:url/sm:loc", ns) if el.text]
+        if sm_name == "sitemap.xml":
+            sm_locs = locs
+        for u in locs:
+            if not os.path.exists(url_to_disk(u)):
+                errors[err_key].append(u)
 
     # 2. Parse all HTML pages
     hreflang_map = {}
