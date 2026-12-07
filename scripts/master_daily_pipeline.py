@@ -61,6 +61,11 @@ except Exception:
     UNFOG_RELEASED = False
 NOT_LIVE_APPS = set() if UNFOG_RELEASED else {"quit-weed"}
 
+# Post-Nov-2026 Core Update recovery guard: monitor-only until this date (inclusive).
+CONTENT_FREEZE_UNTIL = "2027-02-05"
+# High-risk YMYL medical/prescription guide directories currently noindexed (landing page remains indexed).
+NOINDEX_GUIDE_APPS = {"pill-reminder"}
+
 STOPWORDS = {
     "the", "and", "for", "with", "how", "what", "when", "why", "does", "can",
     "you", "your", "from", "that", "this", "are", "was", "after", "while",
@@ -322,10 +327,28 @@ def build_recommendations(app_data: dict) -> dict:
       2. `publish_target`: Strictly 1 app & topic to publish today (either a genuinely distinct
          GSC query or the top-priority app from the 8-app fair rotation).
     """
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    if CONTENT_FREEZE_UNTIL and today_str <= CONTENT_FREEZE_UNTIL:
+        return {
+            "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "freeze_active": True,
+            "freeze_until": CONTENT_FREEZE_UNTIL,
+            "freeze_reason": (
+                "Post-November-2026 Core Update recovery (60-day monitor-only freeze): "
+                "zero automated guide publishing or churn; focus on external backlinks, "
+                "brand entity signals, and interactive utility tools."
+            ),
+            "refresh_target": None,
+            "additional_refresh_candidates": [],
+            "publish_target": None,
+        }
+
     refresh_candidates = []
     distinct_gsc_new_topics = []
 
     for app_dir, info in app_data.items():
+        if app_dir in NOINDEX_GUIDE_APPS:
+            continue
         posts = info["posts"]
         # Check each query in GSC for this app
         slug_to_uncovered_queries = {}
@@ -429,7 +452,7 @@ def build_recommendations(app_data: dict) -> dict:
         # 8-App Fair Anti-Spike Rotation
         rotation_pool = []
         for app_dir, info in app_data.items():
-            if not info["pending_queue"] or app_dir in NOT_LIVE_APPS:
+            if not info["pending_queue"] or app_dir in NOT_LIVE_APPS or app_dir in NOINDEX_GUIDE_APPS:
                 continue
             # Score: higher days_since_last_publish + lower published_count + active GSC impressions bonus + revenue weight
             days_score = min(info["days_since_last_publish"], 30) * 3.0
@@ -593,18 +616,23 @@ def run_check():
 
     rec = build_recommendations(app_data)
     print("-" * 76)
-    print("🎯 TODAY'S RECOMMENDED ANTI-SPAM ACTION PLAN:")
-    if rec["refresh_target"]:
-        rt = rec["refresh_target"]
-        qs = ", ".join(f"\"{q['query']}\" (pos {q['position']})" for q in rt["uncovered_gsc_queries"][:3])
-        print(f"  1. [REFRESH EXISTING] {rt['app_title']} -> `{rt['post_json_path']}`")
-        print(f"     • Uncovered GSC Queries to weave in: {qs}")
-    if rec["publish_target"]:
-        pt = rec["publish_target"]
-        print(f"  2. [PUBLISH 1 NEW GUIDE] {pt['app_title']} ({pt['app_dir']})")
-        print(f"     • Slug: `{pt['topic']['slug']}`")
-        print(f"     • Keyword: \"{pt['topic']['target_keyword']}\"")
-        print(f"     • Why: {pt['rationale']}")
+    if rec.get("freeze_active"):
+        print(f"🧊 CONTENT FREEZE ACTIVE until {rec['freeze_until']} (Monitor-Only Mode):")
+        print(f"  • {rec['freeze_reason']}")
+        print("  • Recommended action: Do NOT publish or churn guide copy; track GSC recovery & build external backlinks.")
+    else:
+        print("🎯 TODAY'S RECOMMENDED ANTI-SPAM ACTION PLAN:")
+        if rec["refresh_target"]:
+            rt = rec["refresh_target"]
+            qs = ", ".join(f"\"{q['query']}\" (pos {q['position']})" for q in rt["uncovered_gsc_queries"][:3])
+            print(f"  1. [REFRESH EXISTING] {rt['app_title']} -> `{rt['post_json_path']}`")
+            print(f"     • Uncovered GSC Queries to weave in: {qs}")
+        if rec["publish_target"]:
+            pt = rec["publish_target"]
+            print(f"  2. [PUBLISH 1 NEW GUIDE] {pt['app_title']} ({pt['app_dir']})")
+            print(f"     • Slug: `{pt['topic']['slug']}`")
+            print(f"     • Keyword: \"{pt['topic']['target_keyword']}\"")
+            print(f"     • Why: {pt['rationale']}")
     print("=" * 76)
 
 

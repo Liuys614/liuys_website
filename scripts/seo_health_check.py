@@ -9,6 +9,7 @@ Validates every generated HTML page and sitemap.xml against hard technical invar
   5. Zero links or Smart App Banners pointing to unreleased App Store IDs
   6. Smart App Banners include pt=127596623 and ct= campaign tokens
   7. Every sitemap.xml URL resolves to an existing HTML file on disk
+  8. No page carrying a `noindex` robots directive appears in sitemap.xml
 
 Usage:
     python3 scripts/seo_health_check.py
@@ -117,6 +118,7 @@ def main() -> int:
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     tree = ET.parse(sm_path)
     sm_locs = [el.text.strip() for el in tree.getroot().findall("sm:url/sm:loc", ns) if el.text]
+    sm_loc_set = set(sm_locs)
     for u in sm_locs:
         if not os.path.exists(url_to_disk(u)):
             errors["sitemap_404"].append(u)
@@ -135,15 +137,21 @@ def main() -> int:
         og = {}
         desc = ""
         banner = ""
+        robots_meta = ""
         for m in p.metas:
             name = (m.get("name") or "").lower()
             prop = (m.get("property") or "").lower()
             if name == "description":
                 desc = (m.get("content") or "").strip()
+            elif name == "robots":
+                robots_meta = (m.get("content") or "").strip().lower()
             elif name == "apple-itunes-app":
                 banner = (m.get("content") or "").strip()
             elif prop.startswith("og:"):
                 og[prop] = (m.get("content") or "").strip()
+
+        if "noindex" in robots_meta and expected_url in sm_loc_set:
+            errors["noindex_in_sitemap"].append(expected_url)
 
         canonical = ""
         hls = {}

@@ -1280,6 +1280,27 @@ def url_lastmod(url, today):
         return today
 
 
+def is_excluded_from_sitemap(url):
+    """Exclude legal boilerplate, noindexed YMYL guides, and any HTML page carrying a noindex meta tag."""
+    if url.endswith(("/privacy.html", "/terms.html", "/support.html")):
+        return True
+    if "/pill-reminder/guides/" in url or "/quit-weed-tracker/" in url:
+        return True
+    rel = url.replace("https://ysliustudio.com/", "", 1)
+    if rel == "" or rel.endswith("/"):
+        rel += "index.html"
+    path = os.path.join(ROOT_DIR, rel)
+    if not os.path.exists(path):
+        return True
+    try:
+        head = open(path, "r", encoding="utf-8", errors="replace").read(4096)
+        if re.search(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', head, re.I):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def build_sitemap_xml():
     """Generates a complete, multi-language sitemap.xml with xhtml:link alternates."""
     today = datetime.now().strftime("%Y-%m-%d")
@@ -1312,10 +1333,10 @@ def build_sitemap_xml():
             app_url = get_localized_url(app, code)
             urls_to_include.append((app_url, "0.9" if code == "en" else "0.85", app))
 
-    # 4. Add existing guides and tools that aren't already included
+    # 4. Add existing indexable guides and tools that aren't already included
     included_locs = {u[0] for u in urls_to_include}
     for u in existing_urls:
-        if u not in included_locs:
+        if u not in included_locs and not is_excluded_from_sitemap(u):
             urls_to_include.append((u, "0.7", None))
 
     # Build XML
