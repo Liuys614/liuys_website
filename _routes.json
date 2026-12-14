@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/images/*",
+    "/styles.css",
+    "/app.js",
+    "/apps-data.js",
+    "/app-i18n.js",
+    "/lang-switcher.js",
+    "/lang-switcher.css",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/app-ads.txt"
+  ]
+}
