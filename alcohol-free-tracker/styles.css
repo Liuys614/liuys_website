@@ -2206,6 +2206,7 @@ body {
   height: auto;
   border-radius: 16px;
   background: var(--ivory);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
 }
 
 .whatsnew-card h3 {
@@ -2306,5 +2307,106 @@ body {
   .whatsnew-card h3,
   .whatsnew-card.is-featured h3 {
     font-size: 1.3rem;
+  }
+}
+
+.whatsnew-health {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 18px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.whatsnew-health-icon {
+  flex: 0 0 48px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.08));
+}
+
+.whatsnew-health strong,
+.whatsnew-health span {
+  display: block;
+}
+
+.whatsnew-health strong {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.whatsnew-health span {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Breathing patterns card (science section) */
+.pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: auto 0;
+  padding-top: 20px;
+}
+
+.pattern-grid figure {
+  margin: 0;
+}
+
+.pattern-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.pattern-grid figcaption {
+  margin-top: 10px;
+  color: #b9cdc7;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* Body recovery section */
+.sci-recovery {
+  padding-top: 112px;
+}
+
+.sci-shot {
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 32px;
+}
+
+.sci-shot img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  border-radius: 24px;
+}
+
+/* Privacy points (plain list) */
+.privacy-points {
+  margin: 30px 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-points li {
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d5ddd9;
+  font-size: 1rem;
+}
+
+.privacy-points li:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 680px) {
+  .pattern-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
