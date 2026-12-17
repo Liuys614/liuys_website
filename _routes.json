@@ -3,6 +3,7 @@
   "include": ["/*"],
   "exclude": [
     "/images/*",
+    "/videos/*",
     "/styles.css",
     "/app.js",
     "/apps-data.js",
