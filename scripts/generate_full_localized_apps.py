@@ -506,7 +506,7 @@ def apply_deep_translations(html, app, locale):
     # 1. Apply app-specific hero & metadata
     app_trans = APP_TRANSLATIONS.get(app, {}).get(locale, {})
     if "eyebrow" in app_trans:
-        html = re.sub(r'(<p\s+class=[\"\']eyebrow[\"\'][^>]*>).*?(</p>)', rf'\g<1>{app_trans["eyebrow"]}\g<2>', html, flags=re.DOTALL)
+        html = re.sub(r'(<p\s+class=[\"\']eyebrow[\"\'][^>]*>).*?(</p>)', rf'\g<1>{app_trans["eyebrow"]}\g<2>', html, count=1, flags=re.DOTALL)  # hero eyebrow only; other eyebrows go through the dictionaries
     if "h1" in app_trans:
         html = re.sub(r'(<h1[^>]*>).*?(</h1>)', rf'\g<1>{app_trans["h1"]}\g<2>', html, flags=re.DOTALL)
     if "lede" in app_trans:

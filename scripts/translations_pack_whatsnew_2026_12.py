@@ -565,3 +565,20 @@ for _loc, _items in {
  }
 }.items():
     WHATSNEW_2026_12["alcohol-free-tracker"][_loc].update(_items)
+
+# Section eyebrow labels that only became visible once the hero-eyebrow regex stopped overwriting them (2026-12-17)
+_EYEBROWS = {
+    "alcohol-free-tracker": {
+        "Reading guides": {"zh-tw": "閱讀指南", "de": "Ratgeber", "fr": "Guides à lire", "ja": "読みもの", "ko": "읽을거리", "es": "Guías", "it": "Guide da leggere"},
+    },
+    "quit-vaping": {
+        "Why Quit Vaping": {"zh-tw": "為什麼選擇 Quit Vaping", "de": "Warum Quit Vaping", "fr": "Pourquoi Quit Vaping", "ja": "Quit Vaping を選ぶ理由", "ko": "Quit Vaping을 선택하는 이유", "es": "Por qué Quit Vaping", "it": "Perché Quit Vaping"},
+        "App features": {"zh-tw": "App 功能", "de": "App-Funktionen", "fr": "Fonctionnalités", "ja": "アプリの機能", "ko": "앱 기능", "es": "Funciones de la app", "it": "Funzioni dell'app"},
+        "Quitting guides": {"zh-tw": "戒除指南", "de": "Ratgeber zum Aufhören", "fr": "Guides pour arrêter", "ja": "やめるためのガイド", "ko": "끊기 가이드", "es": "Guías para dejarlo", "it": "Guide per smettere"},
+        "Need help": {"zh-tw": "需要協助", "de": "Hilfe", "fr": "Besoin d'aide", "ja": "お困りですか", "ko": "도움이 필요하신가요", "es": "¿Necesitas ayuda?", "it": "Serve aiuto"},
+    },
+}
+for _app, _items in _EYEBROWS.items():
+    for _en, _locs in _items.items():
+        for _loc, _txt in _locs.items():
+            WHATSNEW_2026_12[_app][_loc][_en] = _txt
