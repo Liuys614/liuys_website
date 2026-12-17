@@ -2173,3 +2173,116 @@ body {
   .hero-video-frame { width: 280px; padding: 9px; border-radius: 44px; }
   .hero-video { border-radius: 35px; }
 }
+
+/* What's new section (2026-12 feature update) */
+.whatsnew-section {
+  background: var(--ivory-deep);
+}
+
+.whatsnew-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.whatsnew-card {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 12px 12px 22px;
+  border-radius: 26px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.whatsnew-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  background: var(--ivory);
+}
+
+.whatsnew-card h3 {
+  margin: 18px 8px 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.whatsnew-card p {
+  margin: 0 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.whatsnew-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--teal-dark);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.whatsnew-extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.whatsnew-extras > div {
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.whatsnew-extras strong,
+.whatsnew-extras span {
+  display: block;
+}
+
+.whatsnew-extras strong {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.whatsnew-extras span {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.whatsnew-note {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1120px) {
+  .whatsnew-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+  }
+  .whatsnew-card {
+    flex: 0 0 min(260px, 72vw);
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 780px) {
+  .whatsnew-extras {
+    grid-template-columns: 1fr;
+  }
+}
