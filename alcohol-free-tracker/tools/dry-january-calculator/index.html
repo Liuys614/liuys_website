@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dry January Calculator: Money Saved &amp; Calories | CalmDry</title>
+  <meta name="description" content="Free Dry January calculator: see how much money you save, alcohol calories you cut, and sleep recovery milestones over 31 days, 90 days, or 1 year. No login.">
+  <meta name="apple-itunes-app" content="app-id=6791035303, affiliate-data=pt=127596623&ct=sb_en_tool_dryjan, app-argument=https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/">
+  <link rel="canonical" href="https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dry January Savings, Calorie &amp; Recovery Calculator | CalmDry">
+  <meta property="og:description" content="Calculate your exact 31-day Dry January savings, liquid calories avoided, and download a shareable pledge card. 100% private in your browser.">
+  <meta property="og:url" content="https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/">
+  <meta property="og:image" content="https://ysliustudio.com/alcohol-free-tracker/assets/appstore/01-calm-progress.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/app-icon.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Dry January Savings, Calorie & Recovery Calculator",
+        "url": "https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "description": "Free interactive calculator to estimate money saved, liquid calories avoided, and general alcohol-free recovery milestones for Dry January (31 days), 60 days, 90 days, or 1 year.",
+        "author": {
+          "@type": "Person",
+          "@id": "https://ysliustudio.com/developer/#louis-liu",
+          "name": "Louis Liu",
+          "url": "https://ysliustudio.com/developer/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://ysliustudio.com/#organization",
+          "name": "YS Liu Studio",
+          "url": "https://ysliustudio.com/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "CalmDry", "item": "https://ysliustudio.com/alcohol-free-tracker/" },
+          { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://ysliustudio.com/alcohol-free-tracker/tools/" },
+          { "@type": "ListItem", "position": 3, "name": "Dry January Calculator", "item": "https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much money do you save during Dry January?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If you normally have 8 drinks per week at $10 per drink, skipping alcohol for 31 days of Dry January saves roughly $354. At 12 drinks per week ($11 average), 31 days saves about $585."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many calories do you cut by doing Dry January?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A typical 12 oz regular beer or 5 oz glass of wine contains roughly 125 to 150 kcal (and cocktails often exceed 180 kcal). Cutting 10 drinks per week for 31 days removes about 6,200 to 7,500 liquid calories—roughly 1.8 to 2.1 lbs of energy equivalent, before counting late-night snacking."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When does sleep improve during a 31-day alcohol-free break?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Many people notice steadier sleep continuity and fewer early-morning wakeups within 7 to 14 days as REM sleep rebound settles and nighttime heart rate drops."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --ivory: #f8f5ef;
+      --ivory-deep: #eee8dd;
+      --ink: #20322f;
+      --ink-soft: #2d403c;
+      --muted: #687672;
+      --teal: #4f8a80;
+      --teal-dark: #214f4d;
+      --teal-deep: #173f3d;
+      --sage-soft: #e3e9df;
+      --sand: #eadfd2;
+      --white: #fffdfa;
+      --shadow: 0 12px 32px rgba(32, 50, 47, 0.08), 0 2px 8px rgba(32, 50, 47, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ivory);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 245, 239, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(32, 50, 47, 0.08);
+      padding: 14px 0;
+    }
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.94rem; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--teal-dark); }
+    .nav-cta {
+      background: var(--teal-dark);
+      color: #fffdfa !important;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 20px 72px; }
+    .eyebrow { color: var(--teal-dark); font-size: 0.85rem; font-weight: 600; margin: 0 0 8px; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.12; margin: 0 0 12px; font-weight: 600; max-width: 780px; }
+    .lead { color: var(--muted); font-size: 1.05rem; max-width: 680px; margin: 0 0 32px; }
+
+    .calc-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--white);
+      border: 1px solid rgba(32, 50, 47, 0.1);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 18px; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      border: 1px solid rgba(32, 50, 47, 0.16);
+      background: var(--ivory);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--teal-dark);
+      color: #fffdfa;
+      border-color: var(--teal-dark);
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .field label span { color: var(--teal-dark); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--teal-dark); cursor: pointer; }
+    .input-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .num-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(32, 50, 47, 0.18);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: var(--ivory);
+      color: var(--ink);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--ivory);
+      border: 1px solid rgba(32, 50, 47, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-card.highlight {
+      background: var(--teal-deep);
+      color: #fffdfa;
+      border-color: var(--teal-deep);
+    }
+    .stat-label { font-size: 0.82rem; opacity: 0.8; margin: 0 0 4px; }
+    .stat-val { font-size: 1.75rem; font-weight: 600; line-height: 1.15; margin: 0; }
+    .stat-sub { font-size: 0.82rem; opacity: 0.82; margin: 6px 0 0; }
+
+    .milestones {
+      background: var(--sage-soft);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .milestones h3 { margin: 0 0 8px; font-size: 0.96rem; font-weight: 600; }
+    .milestones ul { margin: 0; padding-left: 18px; font-size: 0.9rem; color: var(--ink-soft); }
+    .milestones li + li { margin-top: 5px; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary { background: var(--teal-dark); color: #fffdfa; }
+    .btn-primary:hover { background: var(--teal-deep); }
+    .btn-secondary { background: var(--ivory-deep); color: var(--ink); }
+    .btn-secondary:hover { background: var(--sand); }
+
+    .app-bridge {
+      margin-top: 32px;
+      background: var(--teal-deep);
+      color: #fffdfa;
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .app-bridge h2 { margin: 0 0 8px; font-size: 1.4rem; font-weight: 600; }
+    .app-bridge p { margin: 0; opacity: 0.9; max-width: 600px; }
+    .app-bridge .btn-light {
+      background: #fffdfa;
+      color: var(--teal-deep);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .info-section { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .info-box {
+      background: var(--white);
+      border: 1px solid rgba(32, 50, 47, 0.08);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .info-box h3 { margin: 0 0 8px; font-size: 1.05rem; font-weight: 600; }
+    .info-box p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .note-disclaimer { margin-top: 24px; font-size: 0.85rem; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid rgba(32, 50, 47, 0.08);
+      text-align: center;
+      padding: 32px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    @media (max-width: 820px) {
+      .calc-shell { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../../">
+        <img src="../../assets/app-icon.png" alt="CalmDry icon" width="512" height="512" decoding="async">
+        <span>CalmDry</span>
+      </a>
+      <div class="nav-links">
+        <a href="../../">App</a>
+        <a href="../">Tools</a>
+        <a href="../../guides/">Guides</a>
+        <a class="nav-cta" data-campaign="tool_en_dryjan_nav" href="https://apps.apple.com/app/apple-store/id6791035303?pt=127596623&amp;ct=tool_en_dryjan_nav&amp;mt=8" target="_blank" rel="noopener">Get CalmDry</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="eyebrow">Free Dry January Calculator · 100% Private</p>
+    <h1>How much will Dry January save you in money, calories, and sleep?</h1>
+    <p class="lead">Adjust your usual weekly drinks and price to see your 31-day, 90-day, or 1-year impact—plus download a shareable pledge card. Everything stays in your browser.</p>
+
+    <section class="calc-shell" aria-label="Dry January interactive calculator">
+      <div class="panel">
+        <h2>1. Your usual week</h2>
+        <div class="preset-row" role="group" aria-label="Drink presets">
+          <button type="button" class="chip active" data-cost="9" data-cal="150" data-label="Beer / Cider">Beer / Cider ($9)</button>
+          <button type="button" class="chip" data-cost="11" data-cal="125" data-label="Wine">Wine ($11)</button>
+          <button type="button" class="chip" data-cost="14" data-cal="180" data-label="Cocktails">Cocktails ($14)</button>
+          <button type="button" class="chip" data-cost="5" data-cal="100" data-label="Home / Cans">Home Cans ($5)</button>
+        </div>
+
+        <div class="field">
+          <label for="drinksPerWeek">Drinks per week <span id="drinksVal">10 drinks/wk</span></label>
+          <input id="drinksPerWeek" type="range" min="1" max="42" value="10">
+        </div>
+
+        <div class="input-pair">
+          <div class="field">
+            <label for="costPerDrink">Avg. price per drink ($)</label>
+            <input id="costPerDrink" class="num-input" type="number" min="1" max="100" step="0.5" value="9">
+          </div>
+          <div class="field">
+            <label for="calPerDrink">Calories per drink (kcal)</label>
+            <input id="calPerDrink" class="num-input" type="number" min="50" max="600" step="5" value="150">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Break length</label>
+          <div class="preset-row" role="group" aria-label="Duration">
+            <button type="button" class="chip dur-chip active" data-days="31">31 Days (Dry Jan)</button>
+            <button type="button" class="chip dur-chip" data-days="60">60 Days</button>
+            <button type="button" class="chip dur-chip" data-days="90">90 Days</button>
+            <button type="button" class="chip dur-chip" data-days="365">1 Year</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Your projected impact (<span id="periodLabel">31 days</span>)</h2>
+        <div class="stats-grid">
+          <div class="stat-card highlight">
+            <p class="stat-label">Money saved</p>
+            <p class="stat-val" id="outMoney">$399</p>
+            <p class="stat-sub" id="outMoneyNote">About 1 weekend getaway</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Liquid calories avoided</p>
+            <p class="stat-val" id="outCal">6,643 kcal</p>
+            <p class="stat-sub" id="outFat">~1.9 lbs fat equivalent</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Drinks skipped</p>
+            <p class="stat-val" id="outDrinks">44</p>
+            <p class="stat-sub" id="outAlcohol">~620 g pure alcohol skipped</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Hours of hangovers avoided</p>
+            <p class="stat-val" id="outHours">~26 hrs</p>
+            <p class="stat-sub">Clearer mornings &amp; focus</p>
+          </div>
+        </div>
+
+        <div class="milestones">
+          <h3>General recovery timeline for this window</h3>
+          <ul id="milestoneList"></ul>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="downloadCardBtn" class="btn btn-primary">Download 2027 Pledge Card (PNG)</button>
+          <a class="btn btn-secondary" href="../../guides/30-day-dry-challenge-survival-blueprint.html">Read 30-Day Survival Guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-bridge" aria-label="Track privately on iPhone">
+      <div>
+        <h2>Track these 31 days privately on iPhone — no account, no social feed</h2>
+        <p>CalmDry (Alcohol Free Tracker) logs your alcohol-free days, savings, and general milestones locally on your device, with a 3-minute urge-surfing breathing timer for 5 PM cravings.</p>
+      </div>
+      <a class="btn-light" data-campaign="tool_en_dryjan_cta" href="https://apps.apple.com/app/apple-store/id6791035303?pt=127596623&amp;ct=tool_en_dryjan_cta&amp;mt=8" target="_blank" rel="noopener">Get CalmDry Free on iOS &rarr;</a>
+    </section>
+
+    <section class="info-section" aria-label="Calculation methodology and FAQs">
+      <div class="info-box">
+        <h3>How we calculate savings &amp; calories</h3>
+        <p>Projections scale your weekly drinks by <code>days / 7</code>. Pure alcohol is estimated using the NIAAA US standard drink benchmark (14 grams per drink). Calorie-to-fat equivalent uses 3,500 kcal per pound as a rough energy reference.</p>
+      </div>
+      <div class="info-box">
+        <h3>Why Dry January often feels harder on Day 3–5</h3>
+        <p>Early evening cravings and restless sleep commonly peak in week 1 while GABA and sleep architecture adjust. Having a 3-minute breathing routine and zero-proof drinks ready helps bridge the 5 PM trigger window.</p>
+      </div>
+      <div class="info-box">
+        <h3>Explore related CalmDry guides</h3>
+        <p>
+          <a href="../../guides/alcohol-weight-loss-timeline-how-much-weight-do-you-lose.html">Alcohol Weight Loss Timeline</a> ·
+          <a href="../../guides/alcohol-and-rem-sleep-how-long-to-recover.html">Alcohol &amp; REM Sleep Recovery</a> ·
+          <a href="../../guides/best-i-am-sober-alternatives-clean-private.html">Private Sobriety App Comparison</a>
+        </p>
+      </div>
+    </section>
+    <p class="note-disclaimer">Educational estimate only; not medical advice. If you experience severe physical withdrawal symptoms (tremors, sweating, racing heart, or hallucinations), seek medical care before stopping suddenly.</p>
+  </main>
+
+  <footer>&copy; 2026 YS Liu Studio · CalmDry: Alcohol Free Tracker</footer>
+  <canvas id="pledgeCanvas" width="1080" height="1350" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      const drinksInput = document.getElementById("drinksPerWeek");
+      const drinksVal = document.getElementById("drinksVal");
+      const costInput = document.getElementById("costPerDrink");
+      const calInput = document.getElementById("calPerDrink");
+      const periodLabel = document.getElementById("periodLabel");
+      const outMoney = document.getElementById("outMoney");
+      const outMoneyNote = document.getElementById("outMoneyNote");
+      const outCal = document.getElementById("outCal");
+      const outFat = document.getElementById("outFat");
+      const outDrinks = document.getElementById("outDrinks");
+      const outAlcohol = document.getElementById("outAlcohol");
+      const outHours = document.getElementById("outHours");
+      const milestoneList = document.getElementById("milestoneList");
+
+      let selectedDays = 31;
+      let latest = {};
+
+      function moneyComparison(m) {
+        if (m >= 2500) return "Roughly an international flight + hotel";
+        if (m >= 1000) return "Covers a solid weekend getaway";
+        if (m >= 500) return "About a new pair of headphones or gym year";
+        if (m >= 200) return "Covers a nice dinner out or running shoes";
+        return "Extra cash staying in your pocket";
+      }
+
+      function renderMilestones(days) {
+        const items = [
+          "<strong>Days 1–7:</strong> Hydration stabilizes and morning grogginess fades."
+        ];
+        if (days >= 14) items.push("<strong>Days 8–14:</strong> REM sleep cycles begin normalizing; evening cravings often ease.");
+        if (days >= 30) items.push("<strong>Days 15–31:</strong> Facial puffiness drops, skin hydration improves, and resting heart rate trends lower.");
+        if (days >= 60) items.push("<strong>Days 32–90:</strong> Steadier daytime energy, mood baseline, and measurable calorie deficit.");
+        if (days >= 365) items.push("<strong>1 Year:</strong> Full annual compounding across sleep, fitness, and savings.");
+        milestoneList.innerHTML = items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+      }
+
+      function update() {
+        const drinksWk = Math.max(1, Number(drinksInput.value) || 1);
+        const cost = Math.max(0, Number(costInput.value) || 0);
+        const cal = Math.max(0, Number(calInput.value) || 0);
+        const factor = selectedDays / 7;
+
+        const totalDrinks = Math.round(drinksWk * factor);
+        const totalMoney = Math.round(drinksWk * cost * factor);
+        const totalCal = Math.round(drinksWk * cal * factor);
+        const lbs = (totalCal / 3500).toFixed(1);
+        const gramsAlcohol = Math.round(totalDrinks * 14);
+        const clearHours = Math.round(totalDrinks * 0.6);
+
+        drinksVal.textContent = drinksWk + (drinksWk === 1 ? " drink/wk" : " drinks/wk");
+        periodLabel.textContent = selectedDays === 365 ? "1 year" : selectedDays + " days";
+        outMoney.textContent = "$" + totalMoney.toLocaleString();
+        outMoneyNote.textContent = moneyComparison(totalMoney);
+        outCal.textContent = totalCal.toLocaleString() + " kcal";
+        outFat.textContent = "~" + lbs + " lbs fat equivalent";
+        outDrinks.textContent = totalDrinks.toLocaleString();
+        outAlcohol.textContent = "~" + gramsAlcohol.toLocaleString() + " g pure alcohol skipped";
+        outHours.textContent = "~" + clearHours.toLocaleString() + " hrs";
+        renderMilestones(selectedDays);
+
+        latest = { selectedDays, totalMoney, totalCal, totalDrinks, lbs };
+      }
+
+      document.querySelectorAll(".preset-row .chip:not(.dur-chip)").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".preset-row .chip:not(.dur-chip)").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          costInput.value = btn.getAttribute("data-cost");
+          calInput.value = btn.getAttribute("data-cal");
+          update();
+        });
+      });
+
+      document.querySelectorAll(".dur-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".dur-chip").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          selectedDays = Number(btn.getAttribute("data-days")) || 31;
+          update();
+        });
+      });
+
+      [drinksInput, costInput, calInput].forEach(function (el) {
+        el.addEventListener("input", update);
+      });
+
+      document.getElementById("downloadCardBtn").addEventListener("click", function () {
+        const canvas = document.getElementById("pledgeCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#f8f5ef";
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        ctx.fillStyle = "#173f3d";
+        ctx.fillRect(64, 64, 952, 1222);
+
+        ctx.fillStyle = "#b8c6b8";
+        ctx.font = "600 32px Inter, -apple-system, sans-serif";
+        ctx.fillText("2027 DRY CHALLENGE PLEDGE", 120, 180);
+
+        ctx.fillStyle = "#fffdfa";
+        ctx.font = "600 84px Inter, -apple-system, sans-serif";
+        ctx.fillText((latest.selectedDays === 365 ? "365" : latest.selectedDays) + " Alcohol-Free Days", 120, 290);
+
+        ctx.fillStyle = "#e3e9df";
+        ctx.font = "500 42px Inter, -apple-system, sans-serif";
+        ctx.fillText("Projected Savings: $" + latest.totalMoney.toLocaleString(), 120, 470);
+        ctx.fillText("Liquid Calories Skipped: " + latest.totalCal.toLocaleString() + " kcal", 120, 560);
+        ctx.fillText("Drinks Skipped: " + latest.totalDrinks.toLocaleString(), 120, 650);
+
+        ctx.fillStyle = "#b8c6b8";
+        ctx.font = "400 32px Inter, -apple-system, sans-serif";
+        ctx.fillText("Tracked privately with CalmDry (no accounts, no social noise)", 120, 1130);
+        ctx.fillStyle = "#fffdfa";
+        ctx.font = "600 34px Inter, -apple-system, sans-serif";
+        ctx.fillText("ysliustudio.com/alcohol-free-tracker/", 120, 1190);
+
+        const link = document.createElement("a");
+        link.download = "calmdry-dry-january-pledge.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+
+      update();
+    })();
+  </script>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5f06b65322f34626b2e5688ab29fd1df"}'></script>
+</body>
+</html>

@@ -1301,10 +1301,138 @@ def is_excluded_from_sitemap(url):
     return False
 
 
+def _url_to_disk_path(url):
+    rel = url.replace("https://ysliustudio.com/", "", 1).split("?")[0].split("#")[0]
+    if rel == "" or rel.endswith("/"):
+        rel += "index.html"
+    return os.path.join(ROOT_DIR, rel)
+
+
+def _load_aft_guide_alternates():
+    """Return dict mapping CalmDry guide/hub URL -> list of (hreflang, url) alternates."""
+    alt_map = {}
+    lang_order = ["en", "de", "fr", "es", "ja"]
+    manifest_path = os.path.join(ROOT_DIR, "alcohol-free-tracker", "guides", "published_manifest.json")
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+            groups = {}
+            for item in manifest:
+                gid = (item.get("translation_group") or "").strip()
+                u = item.get("url")
+                lc = (item.get("lang") or "en").lower()
+                if gid and u:
+                    groups.setdefault(gid, {})[lc] = u
+            for gid, langs in groups.items():
+                if len(langs) < 2:
+                    continue
+                xdef = langs.get("en") or next(iter(langs.values()))
+                pairs = [("x-default", xdef)] + [(lc, langs[lc]) for lc in lang_order if lc in langs]
+                for u in langs.values():
+                    alt_map[u] = pairs
+        except Exception:
+            pass
+
+    # Symmetric alternates for CalmDry Guides Hubs that exist on disk
+    hub_langs = []
+    for lc in lang_order:
+        if lc == "en":
+            u = "https://ysliustudio.com/alcohol-free-tracker/guides/"
+        else:
+            u = f"https://ysliustudio.com/{lc}/alcohol-free-tracker/guides/"
+        if os.path.exists(_url_to_disk_path(u)):
+            hub_langs.append((lc, u))
+    if len(hub_langs) > 1:
+        hub_pairs = [("x-default", hub_langs[0][1])] + hub_langs
+        for _, u in hub_langs:
+            alt_map[u] = hub_pairs
+
+    return alt_map, manifest_path
+
+
+def build_top_sitemap_xml(today=None):
+    """Generates a focused sitemap-top.xml (~25-30 high-intent commercial & tool URLs)."""
+    if not today:
+        today = datetime.now().strftime("%Y-%m-%d")
+    alt_map, manifest_path = _load_aft_guide_alternates()
+    top_entries = []
+
+    # 1. CalmDry landing pages for target markets (en, de, fr, es, ja)
+    for lc in ["en", "de", "fr", "es", "ja"]:
+        u = get_localized_url("alcohol-free-tracker", lc)
+        if os.path.exists(_url_to_disk_path(u)):
+            top_entries.append((u, "0.95" if lc == "en" else "0.9", "alcohol-free-tracker"))
+
+    # 2. All CalmDry multilingual alternatives guides (from translation_group entries)
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = json.load(f)
+            for item in manifest:
+                if (item.get("translation_group") or "").strip():
+                    u = item.get("url")
+                    if u and os.path.exists(_url_to_disk_path(u)):
+                        top_entries.append((u, "0.9", None))
+        except Exception:
+            pass
+
+    # 3. High-intent evergreen & interactive tool pages
+    extra_top = [
+        ("https://ysliustudio.com/alcohol-free-tracker/tools/", "0.9"),
+        ("https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/", "0.95"),
+        ("https://ysliustudio.com/alcohol-free-tracker/guides/private-sobriety-tracker-no-account-offline.html", "0.85"),
+        ("https://ysliustudio.com/levain/guides/sourdough-hydration-calculator-percentage-guide.html", "0.85"),
+        ("https://ysliustudio.com/levain/guides/bulk-fermentation-temperature-time-chart.html", "0.85"),
+        ("https://ysliustudio.com/grocery-price/tools/", "0.85"),
+        ("https://ysliustudio.com/grocery-price/tools/unit-price-calculator.html", "0.85"),
+        ("https://ysliustudio.com/grocery-price/tools/shrinkflation-calculator.html", "0.85"),
+        ("https://ysliustudio.com/agricola-scorer/guides/agricola-scoring-rules-complete-strategy-guide.html", "0.8"),
+    ]
+    for u, prio in extra_top:
+        if os.path.exists(_url_to_disk_path(u)):
+            top_entries.append((u, prio, None))
+
+    # Deduplicate preserving order
+    seen = set()
+    unique_entries = []
+    for u, prio, slug in top_entries:
+        if u not in seen:
+            seen.add(u)
+            unique_entries.append((u, prio, slug))
+
+    xml_lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ]
+    for url, prio, slug in unique_entries:
+        xml_lines.append('  <url>')
+        xml_lines.append(f'    <loc>{url}</loc>')
+        xml_lines.append(f'    <lastmod>{url_lastmod(url, today)}</lastmod>')
+        xml_lines.append(f'    <priority>{prio}</priority>')
+        if slug is not None:
+            xml_lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{get_localized_url(slug, "en")}"/>')
+            for loc in LOCALES:
+                hl = HREFLANG_MAP[loc["code"]]
+                xml_lines.append(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{get_localized_url(slug, loc["code"])}"/>')
+        elif url in alt_map:
+            for hl, target_u in alt_map[url]:
+                xml_lines.append(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{target_u}"/>')
+        xml_lines.append('  </url>')
+    xml_lines.append('</urlset>')
+
+    top_path = os.path.join(ROOT_DIR, "sitemap-top.xml")
+    with open(top_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(xml_lines) + "\n")
+    print(f"✔ Generated focused sitemap-top.xml ({len(unique_entries)} URLs).")
+
+
 def build_sitemap_xml():
     """Generates a complete, multi-language sitemap.xml with xhtml:link alternates."""
     today = datetime.now().strftime("%Y-%m-%d")
     sitemap_path = os.path.join(ROOT_DIR, "sitemap.xml")
+    alt_map, _ = _load_aft_guide_alternates()
 
     # Read existing sitemap to preserve custom guides and tools
     existing_urls = []
@@ -1333,11 +1461,25 @@ def build_sitemap_xml():
             app_url = get_localized_url(app, code)
             urls_to_include.append((app_url, "0.9" if code == "en" else "0.85", app))
 
-    # 4. Add existing indexable guides and tools that aren't already included
+    # 4. Add existing indexable guides and tools + CalmDry multilingual hubs/guides
     included_locs = {u[0] for u in urls_to_include}
     for u in existing_urls:
-        if u not in included_locs and not is_excluded_from_sitemap(u):
+        if u == "https://ysliustudio.com/alcohol-free-tracker/guides/index.html":
+            u = "https://ysliustudio.com/alcohol-free-tracker/guides/"
+        if u not in included_locs and not is_excluded_from_sitemap(u) and os.path.exists(_url_to_disk_path(u)):
+            included_locs.add(u)
             urls_to_include.append((u, "0.7", None))
+    for u in sorted(alt_map):
+        if u not in included_locs and os.path.exists(_url_to_disk_path(u)):
+            included_locs.add(u)
+            urls_to_include.append((u, "0.8", None))
+    for u in (
+        "https://ysliustudio.com/alcohol-free-tracker/tools/",
+        "https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/",
+    ):
+        if u not in included_locs and os.path.exists(_url_to_disk_path(u)):
+            included_locs.add(u)
+            urls_to_include.append((u, "0.85", None))
 
     # Build XML
     xml_lines = [
@@ -1358,6 +1500,9 @@ def build_sitemap_xml():
             for loc in LOCALES:
                 hl = HREFLANG_MAP[loc["code"]]
                 xml_lines.append(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{get_localized_url(slug, loc["code"])}"/>')
+        elif url in alt_map:
+            for hl, target_u in alt_map[url]:
+                xml_lines.append(f'    <xhtml:link rel="alternate" hreflang="{hl}" href="{target_u}"/>')
 
         xml_lines.append('  </url>')
 
@@ -1366,6 +1511,7 @@ def build_sitemap_xml():
     with open(sitemap_path, "w", encoding="utf-8") as f:
         f.write("\n".join(xml_lines) + "\n")
     print(f"✔ Generated enhanced multi-lingual sitemap.xml ({len(urls_to_include)} URLs).")
+    build_top_sitemap_xml(today)
 
 
 def main():

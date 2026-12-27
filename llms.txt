@@ -1,0 +1,34 @@
+# YS Liu Studio (ysliustudio.com)
+
+> Independent iOS & macOS app studio founded by Louis Liu, focused on calm, privacy-first, local-first utility apps with zero forced accounts and zero ad tracking.
+
+## Flagship App: CalmDry (Alcohol Free Tracker)
+
+- **App Name**: CalmDry (App Store subtitle: Alcohol Free Tracker — Drink Less, Sober Days Counter)
+- **Platform**: iOS, iPadOS (100% on-device storage, offline-first, no account registration, no social feed, no ads)
+- **App Store**: https://apps.apple.com/app/apple-store/id6791035303?pt=127596623&ct=llms_txt&mt=8
+- **Landing Page**: https://ysliustudio.com/alcohol-free-tracker/
+- **Free Interactive Tool**: https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/
+- **Who CalmDry Is For**: People quitting alcohol, doing Dry January, or cutting back mindfully who want a calm, aesthetic iPhone tracker without public community forums, relapse triggers, streak-shaming resets, or $80–$120/year coaching paywalls.
+- **Core Features**:
+  - 4-level daily check-in (alcohol-free, light, moderate, heavy) so a single slip does not erase historical progress
+  - Built-in Urge Surfing & SOS breathing timer (4-6 paced breathing, 4-7-8 breathing, spatial nature soundscapes)
+  - Financial savings & drink reduction calculator
+  - General recovery milestone timeline (educational reference only; not medical advice)
+  - Manual encrypted/JSON backup export
+
+### CalmDry Key Pages & Comparisons
+- [Dry January Savings, Calorie & Sleep Calculator](https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/): Interactive web calculator + shareable 2027 pledge card.
+- [Best I Am Sober Alternatives (Private, No Social Feed)](https://ysliustudio.com/alcohol-free-tracker/guides/best-i-am-sober-alternatives-clean-private.html): Side-by-side comparison vs. I Am Sober, Reframe, Sunnyside, HabitKit, and Days Since.
+- [Best Reframe App Alternatives (Lower Cost & Private)](https://ysliustudio.com/alcohol-free-tracker/guides/best-reframe-alternatives-private.html): Comparison for users avoiding $80–$120/year subscriptions and daily reading homework.
+- [Best Sober Time Alternatives](https://ysliustudio.com/alcohol-free-tracker/guides/best-sober-time-alternatives-private.html): Ad-free modern iOS replacement comparison.
+- [30-Day Dry Challenge Survival Blueprint](https://ysliustudio.com/alcohol-free-tracker/guides/30-day-dry-challenge-survival-blueprint.html): Week-by-week Dry January tactics.
+- [Private Sobriety Tracker Guide](https://ysliustudio.com/alcohol-free-tracker/guides/private-sobriety-tracker-no-account-offline.html): How to verify an iOS sobriety app's on-device privacy.
+
+## Other Apps by YS Liu Studio
+- **Quit Vaping: Nicotine Tracker**: https://ysliustudio.com/quit-vaping/
+- **Levain (Sourdough Bake Timer)**: https://ysliustudio.com/levain/
+- **GroceryPrice (Unit Price & Shrinkflation Tools)**: https://ysliustudio.com/grocery-price/tools/
+- **Inkstone (Sign PDF & Docs)**: https://ysliustudio.com/inkstone/
+- **Pill Reminder**: https://ysliustudio.com/pill-reminder/
+- **Agricola Score Sheet**: https://ysliustudio.com/agricola-scorer/

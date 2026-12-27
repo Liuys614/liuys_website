@@ -11,3 +11,4 @@ Disallow: /*.py$
 Disallow: /*.md$
 
 Sitemap: https://ysliustudio.com/sitemap.xml
+Sitemap: https://ysliustudio.com/sitemap-top.xml
