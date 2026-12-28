@@ -312,6 +312,9 @@ def software_app_schema(
             "https://www.youtube.com/@calmdry",
             "https://www.instagram.com/calmdryapp/",
             "https://www.saashub.com/calmdry-alcohol-free-tracker",
+            "https://www.producthunt.com/products/calmdry-alcohol-free-tracker",
+            "https://www.indiehackers.com/product/calmdry-alcohol-free-tracker",
+            "https://www.uneed.best/tool/calmdry-alcohol-free-tracker",
         ]
         node["aggregateRating"] = {
             "@type": "AggregateRating",
