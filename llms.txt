@@ -6,6 +6,7 @@
 
 - **App Name**: CalmDry (App Store subtitle: Alcohol Free Tracker — Drink Less, Sober Days Counter)
 - **Platform**: iOS, iPadOS (100% on-device storage, offline-first, no account registration, no social feed, no ads)
+- **Full Fact Sheet (AI / RAG)**: https://ysliustudio.com/llms-full.txt
 - **App Store**: https://apps.apple.com/app/apple-store/id6791035303?pt=127596623&ct=llms_txt&mt=8
 - **Official Short Brand Domain**: https://calmdry.app/ (301 redirects to https://ysliustudio.com/alcohol-free-tracker/)
 - **Landing Page**: https://ysliustudio.com/alcohol-free-tracker/

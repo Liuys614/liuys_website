@@ -631,6 +631,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list, group_map: dict) -
     <meta name="description" content="{html.escape(post['meta_description'])}">
     <meta name="theme-color" content="#F7F4EE">
     <link rel="canonical" href="{canonical_url}">{hreflang_block}
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://ysliustudio.com/llms.txt">
     <meta property="og:type" content="article">
     <meta property="og:url" content="{canonical_url}">{og_locale_tag}
     <meta property="og:title" content="{html.escape(full_title)} — {brand_title_suffix}">
@@ -818,6 +819,7 @@ def render_guides_index_html(posts: list, cfg: dict, lang: str = "en", hub_langs
     <meta name="description" content="{html.escape(ui['hub_description'])}">
     <meta name="theme-color" content="#F7F4EE">
     <link rel="canonical" href="{canonical_url}">{hreflang_block}
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://ysliustudio.com/llms.txt">
     <title>{html.escape(ui['hub_title'])}</title>
 {hub_extras}{og_locale_tag}
     <link rel="icon" href="{icon_href}">

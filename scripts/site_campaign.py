@@ -305,6 +305,21 @@ def software_app_schema(
             node["downloadUrl"] = make_asc_url(app_id, PROVIDER_TOKEN, download_ct)
         else:
             node["downloadUrl"] = f"https://apps.apple.com/app/id{app_id}"
+    if str(app_id) == "6791035303":
+        node["alternateName"] = "CalmDry"
+        node["sameAs"] = [
+            "https://calmdry.app/",
+            "https://www.youtube.com/@calmdry",
+            "https://www.instagram.com/calmdryapp/",
+            "https://www.saashub.com/calmdry-alcohol-free-tracker",
+        ]
+        node["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "ratingCount": 26,
+            "bestRating": "5",
+            "worstRating": "1",
+        }
     return node
 
 
