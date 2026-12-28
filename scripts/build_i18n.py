@@ -1381,6 +1381,8 @@ def build_top_sitemap_xml(today=None):
     extra_top = [
         ("https://ysliustudio.com/alcohol-free-tracker/tools/", "0.9"),
         ("https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/", "0.95"),
+        ("https://ysliustudio.com/alcohol-free-tracker/guides/best-dry-january-apps-iphone-private.html", "0.95"),
+        ("https://ysliustudio.com/alcohol-free-tracker/guides/best-sunnyside-alternatives-private.html", "0.9"),
         ("https://ysliustudio.com/alcohol-free-tracker/guides/private-sobriety-tracker-no-account-offline.html", "0.85"),
         ("https://ysliustudio.com/levain/guides/sourdough-hydration-calculator-percentage-guide.html", "0.85"),
         ("https://ysliustudio.com/levain/guides/bulk-fermentation-temperature-time-chart.html", "0.85"),

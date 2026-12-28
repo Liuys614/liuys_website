@@ -507,6 +507,39 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list, group_map: dict) -
             "mainEntity": faq_schema_entities,
         })
 
+    yt_short = post.get("youtube_short")
+    video_card_html = ""
+    if isinstance(yt_short, dict) and yt_short.get("id"):
+        vid = re.sub(r"[^A-Za-z0-9_-]", "", str(yt_short["id"]))
+        vtitle = str(yt_short.get("title") or post["title"]).strip()
+        vdesc = str(yt_short.get("description") or post["meta_description"]).strip()
+        vdate = str(yt_short.get("published_at") or post["published_date"]).strip()
+        thumb_url = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+        shorts_url = f"https://www.youtube.com/shorts/{vid}"
+        embed_url = f"https://www.youtube-nocookie.com/embed/{vid}"
+        schema_graph["@graph"].append({
+            "@type": "VideoObject",
+            "name": vtitle,
+            "description": vdesc,
+            "thumbnailUrl": [thumb_url],
+            "uploadDate": vdate,
+            "contentUrl": shorts_url,
+            "embedUrl": embed_url,
+            "publisher": studio_publisher_schema(publisher_logo),
+        })
+        video_card_html = f"""
+            <div class="support-card" style="margin-top: 28px; padding: 20px 22px;">
+              <p class="eyebrow">30-Second Video Summary · @calmdry</p>
+              <h3 style="margin: 4px 0 12px; font-size: 1.12rem;">{html.escape(vtitle)}</h3>
+              <div class="yt-facade" data-vid="{html.escape(vid)}" style="position:relative;max-width:340px;border-radius:12px;overflow:hidden;background:#173f3d;cursor:pointer;" onclick="this.innerHTML='<iframe width=\\'340\\' height=\\'604\\' style=\\'width:100%;aspect-ratio:9/16;border:0;display:block;\\' src=\\'https://www.youtube-nocookie.com/embed/{html.escape(vid)}?autoplay=1&rel=0\\' title=\\'{html.escape(vtitle)}\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\\' allowfullscreen></iframe>';">
+                <img src="{thumb_url}" alt="{html.escape(vtitle)}" width="480" height="360" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;opacity:0.92;">
+                <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+                  <span style="background:rgba(23,63,61,0.88);color:#fffdfa;padding:10px 18px;border-radius:999px;font-weight:600;font-size:0.9rem;">&#9654; Watch Short</span>
+                </span>
+              </div>
+              <p style="margin: 10px 0 0; font-size: 0.86rem; opacity: 0.8;">From the <a href="{shorts_url}" target="_blank" rel="noopener">CalmDry YouTube channel (@calmdry)</a>.</p>
+            </div>"""
+
     faq_html_items = []
     for item in faqs:
         q = html.escape(item["question"])
@@ -614,9 +647,9 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list, group_map: dict) -
   <body class="guide-page">
     <header class="site-header">
       <nav class="nav container" aria-label="Primary navigation">
-        <a class="brand" href="{home_href}" aria-label="Alcohol Free Tracker home">
+        <a class="brand" href="{home_href}" aria-label="CalmDry Alcohol Free Tracker home">
           <img src="{icon_href}" alt="" width="512" height="512" decoding="async">
-          <span>Alcohol Free Tracker</span>
+          <span>CalmDry</span>
         </a>
         <div class="nav-links">
           <a href="{features_href}">{html.escape(ui["nav_features"])}</a>
@@ -653,6 +686,7 @@ def render_guide_html(post: dict, cfg: dict, all_posts: list, group_map: dict) -
           <article class="guide-article">
             {rendered_body}
           </article>
+          {video_card_html}
           {disclaimer_html}
           {faq_section_html}
         </div>
@@ -793,9 +827,9 @@ def render_guides_index_html(posts: list, cfg: dict, lang: str = "en", hub_langs
   <body class="guides-index-page">
     <header class="site-header">
       <nav class="nav container" aria-label="Primary navigation">
-        <a class="brand" href="{home_href}" aria-label="Alcohol Free Tracker home">
+        <a class="brand" href="{home_href}" aria-label="CalmDry Alcohol Free Tracker home">
           <img src="{icon_href}" alt="" width="512" height="512" decoding="async">
-          <span>Alcohol Free Tracker</span>
+          <span>CalmDry</span>
         </a>
         <div class="nav-links">
           <a href="{features_href}">{html.escape(ui["nav_features"])}</a>
