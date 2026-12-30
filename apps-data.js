@@ -367,7 +367,7 @@ export const APPS = [
     "links": [
       {
         "label": "Visit Website",
-        "url": "/alcohol-free-tracker/",
+        "url": "https://calmdry.app/",
         "type": "web"
       },
       {
