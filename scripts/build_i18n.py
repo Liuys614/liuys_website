@@ -1281,10 +1281,10 @@ def url_lastmod(url, today):
 
 
 def is_excluded_from_sitemap(url):
-    """Exclude legal boilerplate, noindexed YMYL guides, and any HTML page carrying a noindex meta tag."""
+    """Exclude legal boilerplate, noindexed YMYL guides, URLs 301-redirected to calmdry.app, and noindex pages."""
     if url.endswith(("/privacy.html", "/terms.html", "/support.html")):
         return True
-    if "/pill-reminder/guides/" in url or "/quit-weed-tracker/" in url:
+    if "/pill-reminder/guides/" in url or "/quit-weed-tracker/" in url or "/alcohol-free-tracker/" in url:
         return True
     rel = url.replace("https://ysliustudio.com/", "", 1)
     if rel == "" or rel.endswith("/"):
@@ -1395,11 +1395,11 @@ def build_top_sitemap_xml(today=None):
         if os.path.exists(_url_to_disk_path(u)):
             top_entries.append((u, prio, None))
 
-    # Deduplicate preserving order
+    # Deduplicate preserving order and drop excluded/redirected URLs
     seen = set()
     unique_entries = []
     for u, prio, slug in top_entries:
-        if u not in seen:
+        if u not in seen and not is_excluded_from_sitemap(u):
             seen.add(u)
             unique_entries.append((u, prio, slug))
 
@@ -1456,12 +1456,13 @@ def build_sitemap_xml():
     # 2. Developer Page
     urls_to_include.append(("https://ysliustudio.com/developer/", "0.9", None))
 
-    # 3. Apps in all 8 locales
+    # 3. Apps in all 8 locales (skipping URLs 301-redirected off ysliustudio.com)
     for app in APPS:
         for loc in LOCALES:
             code = loc["code"]
             app_url = get_localized_url(app, code)
-            urls_to_include.append((app_url, "0.9" if code == "en" else "0.85", app))
+            if not is_excluded_from_sitemap(app_url):
+                urls_to_include.append((app_url, "0.9" if code == "en" else "0.85", app))
 
     # 4. Add existing indexable guides and tools + CalmDry multilingual hubs/guides
     included_locs = {u[0] for u in urls_to_include}
@@ -1472,14 +1473,14 @@ def build_sitemap_xml():
             included_locs.add(u)
             urls_to_include.append((u, "0.7", None))
     for u in sorted(alt_map):
-        if u not in included_locs and os.path.exists(_url_to_disk_path(u)):
+        if u not in included_locs and not is_excluded_from_sitemap(u) and os.path.exists(_url_to_disk_path(u)):
             included_locs.add(u)
             urls_to_include.append((u, "0.8", None))
     for u in (
         "https://ysliustudio.com/alcohol-free-tracker/tools/",
         "https://ysliustudio.com/alcohol-free-tracker/tools/dry-january-calculator/",
     ):
-        if u not in included_locs and os.path.exists(_url_to_disk_path(u)):
+        if u not in included_locs and not is_excluded_from_sitemap(u) and os.path.exists(_url_to_disk_path(u)):
             included_locs.add(u)
             urls_to_include.append((u, "0.85", None))
 

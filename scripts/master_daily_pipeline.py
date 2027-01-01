@@ -39,6 +39,7 @@ from datetime import datetime, timedelta
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GSC_SITE = "sc-domain:ysliustudio.com"
+CALMDRY_GSC_SITE = "sc-domain:calmdry.app"
 FINANCIAL_RECORDS_DIR = "/Users/louisliu/Documents/App_Financial_Records"
 
 APPS = [
@@ -111,10 +112,10 @@ def get_gcloud_token() -> str:
     return ""
 
 
-def gsc_query_raw(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final") -> dict:
+def gsc_query_raw(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final", site_url: str = GSC_SITE) -> dict:
     if not token:
         return {}
-    encoded_site = urllib.parse.quote(GSC_SITE, safe="")
+    encoded_site = urllib.parse.quote(site_url, safe="")
     url = f"https://searchconsole.googleapis.com/webmasters/v3/sites/{encoded_site}/searchAnalytics/query"
     body = {
         "startDate": start_date,
@@ -139,8 +140,8 @@ def gsc_query_raw(token: str, dimensions: list, start_date: str, end_date: str, 
         return {}
 
 
-def gsc_query(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final") -> list:
-    return gsc_query_raw(token, dimensions, start_date, end_date, row_limit=row_limit, data_state=data_state).get("rows", [])
+def gsc_query(token: str, dimensions: list, start_date: str, end_date: str, row_limit: int = 250, data_state: str = "final", site_url: str = GSC_SITE) -> list:
+    return gsc_query_raw(token, dimensions, start_date, end_date, row_limit=row_limit, data_state=data_state, site_url=site_url).get("rows", [])
 
 
 def get_recent_revenue_by_app() -> dict:
@@ -225,11 +226,19 @@ def collect_portfolio_data(token: str) -> dict:
         cfg = load_json(cfg_path, {})
         queue = load_json(queue_path, [])
 
+        # Key unique guides by (lang, slug) for accurate counts across localized posts,
+        # while keeping `posts` keyed by slug (EN preferred) for EN refresh matching.
+        all_posts = {}
         posts = {}
         for pf in sorted(glob.glob(os.path.join(posts_dir, "*.json"))):
             p = load_json(pf, {})
-            if p.get("slug"):
-                posts[p["slug"]] = p
+            slug = p.get("slug")
+            if not slug:
+                continue
+            lang = (p.get("lang") or "en").lower()
+            all_posts[(lang, slug)] = p
+            if slug not in posts or lang == "en":
+                posts[slug] = p
 
         published_slugs = set(posts.keys())
         pending_queue = [
@@ -237,7 +246,7 @@ def collect_portfolio_data(token: str) -> dict:
             if q.get("status") != "published" and q.get("slug") not in published_slugs
         ]
 
-        pub_dates = [p.get("published_date", "2026-10-20") for p in posts.values()]
+        pub_dates = [p.get("published_date", "2026-10-20") for p in all_posts.values()]
         latest_pub_str = max(pub_dates, default="2026-10-20")
         try:
             days_since_pub = (today_dt - datetime.strptime(latest_pub_str, "%Y-%m-%d")).days
@@ -267,7 +276,7 @@ def collect_portfolio_data(token: str) -> dict:
             "site_url": cfg.get("site_url", f"https://ysliustudio.com/{app_dir}"),
             "posts": posts,
             "tools_titles": tools_titles,
-            "published_count": len(posts),
+            "published_count": len(all_posts),
             "latest_published_date": latest_pub_str,
             "days_since_last_publish": days_since_pub,
             "recent_revenue_usd": round(revenue, 2),
@@ -536,12 +545,13 @@ def run_check():
     print("=" * 76)
     token = get_gcloud_token()
     if token:
-        print("✓ Google Search Console OAuth token active (`sc-domain:ysliustudio.com`).")
+        print(f"✓ Google Search Console OAuth token active (`{GSC_SITE}` + `{CALMDRY_GSC_SITE}`).")
     else:
         print("⚠ GSC token unavailable; falling back to local manifest & queue state.")
     print()
 
     app_data = collect_portfolio_data(token)
+    calmdry_summary = None
 
     # Daily GSC Pulse (dataState=all) — detects algorithmic/indexing collapses immediately
     if token:
@@ -551,7 +561,7 @@ def run_check():
         daily_rows = sorted(daily_resp.get("rows", []), key=lambda x: x["keys"][0])
         first_inc = (daily_resp.get("metadata") or {}).get("firstIncompleteDate", "")
         if daily_rows:
-            print(f"📈 [DAILY GSC PULSE — dataState=all] (firstIncompleteDate: {first_inc or 'unknown'})")
+            print(f"📈 [DAILY GSC PULSE — {GSC_SITE}, dataState=all] (firstIncompleteDate: {first_inc or 'unknown'})")
             tail = daily_rows[-10:]
             line_parts = []
             for r in tail:
@@ -566,6 +576,38 @@ def run_check():
                 prev_avg = sum(int(r.get("impressions", 0)) for r in prev_slice) / max(1, len(prev_slice))
                 if prev_avg >= 10 and recent3 < prev_avg * 0.3:
                     print(f"  🚨 COLLAPSE ALERT: Last 3 complete days avg {recent3:.1f} impr/d vs prior {prev_avg:.1f} impr/d (-{(1 - recent3/prev_avg)*100:.0f}%). Pause content churn & inspect GSC!")
+            print()
+
+        # Standalone CalmDry domain pulse (sc-domain:calmdry.app, dataState=all)
+        cd_start30 = (datetime.now() - timedelta(days=29)).strftime("%Y-%m-%d")
+        cd_daily_resp = gsc_query_raw(token, ["date"], d_start, d_end, 30, data_state="all", site_url=CALMDRY_GSC_SITE)
+        cd_daily_rows = sorted(cd_daily_resp.get("rows", []), key=lambda x: x["keys"][0])
+        cd_first_inc = (cd_daily_resp.get("metadata") or {}).get("firstIncompleteDate", "")
+        cd_page_rows = gsc_query(token, ["page"], cd_start30, d_end, 100, data_state="all", site_url=CALMDRY_GSC_SITE)
+        if cd_daily_rows or cd_page_rows:
+            cd_page_impr = sum(int(r.get("impressions", 0)) for r in cd_page_rows)
+            cd_page_clk = sum(int(r.get("clicks", 0)) for r in cd_page_rows)
+            calmdry_summary = {
+                "impressions": cd_page_impr,
+                "clicks": cd_page_clk,
+                "urls": len(cd_page_rows),
+            }
+            print(f"📈 [STANDALONE CALMDRY PULSE — {CALMDRY_GSC_SITE}, dataState=all] (firstIncompleteDate: {cd_first_inc or 'unknown'})")
+            if cd_daily_rows:
+                cd_parts = []
+                for r in cd_daily_rows[-10:]:
+                    dt = r["keys"][0]
+                    flag = "*" if (cd_first_inc and dt >= cd_first_inc) else ""
+                    clk = int(r.get("clicks", 0))
+                    clk_s = f"/{clk}c" if clk else ""
+                    cd_parts.append(f"{dt[5:]}={int(r.get('impressions', 0))}{clk_s}{flag}")
+                print("  • Recent impressions (* = incomplete): " + ", ".join(cd_parts))
+            if cd_page_rows:
+                print(f"  • 30d page totals: {cd_page_impr} impr, {cd_page_clk} clicks across {len(cd_page_rows)} URLs")
+                top_cd = sorted(cd_page_rows, key=lambda x: (-int(x.get("impressions", 0)), -int(x.get("clicks", 0)), float(x.get("position", 99))))[:5]
+                for r in top_cd:
+                    rel_u = r["keys"][0].replace("https://calmdry.app", "") or "/"
+                    print(f"    - {int(r.get('impressions', 0)):3d} impr | {int(r.get('clicks', 0))} clk | pos {float(r.get('position', 0)):4.1f} | {rel_u}")
             print()
 
     # Multi-Market / International GSC breakdown
@@ -606,6 +648,8 @@ def run_check():
         print(f"[{badge}] {info['app_title']} ({app_dir}){rev_str}")
         print(f"  • Guides: {info['published_count']} published (last: {info['latest_published_date']}, {info['days_since_last_publish']}d ago) | Queue: {len(info['pending_queue'])} pending")
         print(f"  • GSC (30d): {impr} page impressions across {len(info['gsc_pages'])} URLs | {q_cnt} visible query rows")
+        if app_dir == "alcohol-free-tracker" and calmdry_summary:
+            print(f"  • GSC Live (30d, calmdry.app): {calmdry_summary['impressions']} page impressions, {calmdry_summary['clicks']} clicks across {calmdry_summary['urls']} URLs")
         if info["gsc_queries"]:
             top_q = sorted(info["gsc_queries"], key=lambda x: (-x["impressions"], x["position"]))[:2]
             q_str = "; ".join(f"\"{x['query']}\" (impr:{x['impressions']}, pos:{x['position']})" for x in top_q)
